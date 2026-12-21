@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Letters } from "@/components/Letters";
 import type { Scene } from "@/machines/generated";
 
 export type SceneLayer = {
@@ -31,8 +32,8 @@ export type SceneProps = {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 // share of the scroll: held together, coming apart, then one layer at a time
-const HOLD = 0.08;
-const APART = 0.3;
+const HOLD = 0.04;
+const APART = 0.26;
 
 /**
  * One project: the machine is held in view while scrolling pulls it apart and
@@ -68,7 +69,7 @@ export function ProjectScene(p: SceneProps) {
           watch.disconnect();
         }
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "150% 0px" },
     );
     if (section.current) watch.observe(section.current);
     return () => watch.disconnect();
@@ -105,6 +106,7 @@ export function ProjectScene(p: SceneProps) {
       setApart(still);
       setActive(-1);
 
+      const pull = { sep: 0 };
       const trigger = still
         ? null
         : ScrollTrigger.create({
@@ -113,8 +115,9 @@ export function ProjectScene(p: SceneProps) {
             start: () => `top ${getComputedStyle(section.current!.firstElementChild!).top}`,
             end: "bottom bottom",
             onUpdate: ({ progress }) => {
+              // eased towards the scroll, so a fast one still shows it coming apart
               const sep = clamp((progress - HOLD) / (APART - HOLD));
-              m.set(sep);
+              gsap.to(pull, { sep, duration: 0.45, ease: "power3.out", overwrite: true, onUpdate: () => m.set(pull.sep) });
               setApart(sep > 0.95);
               const beat = progress < APART ? -1 : Math.floor(((progress - APART) / (1 - APART)) * beats);
               setActive(Math.min(beat, beats - 1));
@@ -123,6 +126,7 @@ export function ProjectScene(p: SceneProps) {
 
       cleanup = () => {
         trigger?.kill();
+        gsap.killTweensOf(pull);
         m.destroy();
         machine.current = null;
       };
@@ -151,7 +155,7 @@ export function ProjectScene(p: SceneProps) {
     >
       <div className="scene-view wrap">
         <header className="scene-head">
-          <h2 id={`${p.slug}-title`}>{p.name}</h2>
+          <h2 id={`${p.slug}-title`}><Letters text={p.name} /></h2>
           <p className="kind">{p.kind}</p>
           <p className="lead">{p.summary}</p>
           <ul className="tech" aria-label={`Tech used in ${p.name}`}>
@@ -172,7 +176,19 @@ export function ProjectScene(p: SceneProps) {
           {p.live && <p className="note">The demo can take a minute to wake.</p>}
         </header>
 
-        <div className="scene-figure">
+        <div
+          className="scene-figure"
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse") return;
+            const b = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--mx", `${((e.clientX - b.left) / b.width - 0.5) * -22}px`);
+            e.currentTarget.style.setProperty("--my", `${((e.clientY - b.top) / b.height - 0.5) * -16}px`);
+          }}
+          onPointerLeave={(e) => {
+            e.currentTarget.style.removeProperty("--mx");
+            e.currentTarget.style.removeProperty("--my");
+          }}
+        >
           <div className="scene-frame">
             <div
               ref={stage}
@@ -218,7 +234,7 @@ export function ProjectScene(p: SceneProps) {
 
         <div className="scene-beat">
           {layer ? (
-            <div key={layer.id}>
+            <div key={layer.id} className="beat">
               <h3 className={layer.check ? "check" : ""}>{layer.name}</h3>
               <p>{layer.line}</p>
               <p className="with">Uses {layer.tech.join(", ")}</p>
@@ -227,7 +243,7 @@ export function ProjectScene(p: SceneProps) {
               </a>
             </div>
           ) : onProblem && p.problem ? (
-            <div>
+            <div key="problem" className="beat">
               <h3>Hardest problem: {p.problem.title}</h3>
               <p>{p.problem.story}</p>
             </div>

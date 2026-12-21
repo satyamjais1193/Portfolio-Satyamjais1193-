@@ -69,55 +69,66 @@ function mount({ stage, svg, read }, value) {
 
   const tw = { car: tween(STOP[0]), gate: tween(0), lever: tween(0, 900), mcp: tween(0, 900), sig: tween(0) };
   let drawn = "", home = 0;
+  const at = AREA, was = {};
+  /** Runs fn only when its value has changed. */
+  const when = (name, value, fn) => { if (was[name] !== value) { was[name] = value; fn(); } };
+  const zero = P(0, 0, 0);
 
-  function draw(now) {
-    const g = tval(tw.gate, now), lv = tval(tw.lever, now), m = tval(tw.mcp, now), sg = tval(tw.sig, now), cx = tval(tw.car, now);
-    const key = [sep, g, lv, m, sg, cx].join();
-    if (key === drawn) return;
-    drawn = key;
-    const at = AREA.map((a, i) => { const [dx, dy] = shift(i, sep); return [a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy]; });
+  function fixed() {
     at.forEach(([x0, y0, x1, y1], i) => prismAt(layers[i].base, x0 + 0.5, y0 + 0.5, x1 - 0.5, y1 - 0.5, 0, TOP, 4));
     for (const r of rails) {
       const [x0, y0, x1] = at[r.i];
       line(r.a, [[x0 + 2, y0 + 22, TOP], [x1 - 2, y0 + 22, TOP]]);
       line(r.b, [[x0 + 2, y0 + 30, TOP], [x1 - 2, y0 + 30, TOP]]);
     }
-    { const [x0, y0] = at[0];
+  }
+
+  function draw(now) {
+    const g = tval(tw.gate, now), lv = tval(tw.lever, now), m = tval(tw.mcp, now), sg = tval(tw.sig, now), cx = tval(tw.car, now);
+    const key = [sep, g, lv, m, sg, cx].join();
+    if (key === drawn) return;
+    drawn = key;
+    when("fixed", 1, fixed);
+    when("sep", sep, () => layers.forEach((l, i) => {
+      const [x, y] = P(...shift(i, sep), 0);
+      l.g.setAttribute("transform", `translate(${(x - zero[0]).toFixed(2)} ${(y - zero[1]).toFixed(2)})`);
+    }));
+    when("part0", g, () => { const [x0, y0] = at[0];
       prismAt(post, x0 + 20, y0 + 8, x0 + 25, y0 + 13, TOP, 30, 2);
       const z = 26 - g * 15;
-      prismAt(arm, x0 + 21, y0 + 13, x0 + 24, y0 + 44, z, z + 4, 1); }
-    { const [x0, y0] = at[1];
+      prismAt(arm, x0 + 21, y0 + 13, x0 + 24, y0 + 44, z, z + 4, 1); });
+    when("part1", lv, () => { const [x0, y0] = at[1];
       prismAt(frameBase, x0 + 4, y0 + 4, x0 + 30, y0 + 16, TOP, 11, 2);
       levers.forEach((l, k) => {
         // the third lever stays back: that specialist is not needed
         const lean = k === 2 ? -3 : -3 + 8 * lv, x = x0 + 7 + k * 5;
         line(l.rod, [[x, y0 + 10, 11], [x, y0 + 10 + lean, 24]]);
         prismAt(l.knob, x - 1.3, y0 + 8.7 + lean, x + 1.3, y0 + 11.3 + lean, 23, 27, 1.3);
-      }); }
-    { const [x0, y0] = at[2];
+      }); });
+    when("part2", 0, () => { const [x0, y0] = at[2];
       stations.forEach((s, k) => {
         const x = x0 + 4 + k * 23.5;
         prismAt(s.hut, x, y0 + 3, x + 18, y0 + 17, TOP, 18, 2);
         prismAt(s.roof, x - 1, y0 + 2, x + 19, y0 + 18, 18, 21, 3);
         line(s.door, [[x + 6, y0 + 17, TOP], [x + 6, y0 + 17, 15], [x + 12, y0 + 17, 15], [x + 12, y0 + 17, TOP]]);
-      }); }
-    { const [x0, y0, , y1] = at[3];
+      }); });
+    when("part3", m, () => { const [x0, y0, , y1] = at[3];
       spurs.forEach((s, k) => {
         const x = x0 + 12 + k * 36;
         line(s.rail, [[x, y0 + 14, TOP], [x, y1 - 1, TOP]]);
         prismAt(s.shed, x - 10, y0 + 3, x + 10, y0 + 15, TOP, 16 + k * 2, 3);
         const yc = y0 + 18 + m * (10 - k * 2);
         prismAt(s.cart, x - 4, yc, x + 4, yc + 7, TOP, 12, 2);
-      }); }
-    { const [x0, y0] = at[4];
+      }); });
+    when("part4", sg, () => { const [x0, y0] = at[4];
       prismAt(mast, x0 + 24, y0 + 8, x0 + 28, y0 + 12, TOP, 32, 2);
-      prismAt(lamp, x0 + 18, y0 + 7, x0 + 30, y0 + 13, 30 + sg * 7, 37 + sg * 7, 3); }
+      prismAt(lamp, x0 + 18, y0 + 7, x0 + 30, y0 + 13, 30 + sg * 7, 37 + sg * 7, 3); });
     // the car rides in whichever layer it is over
-    const x = cx + shift(cx < 34 ? 0 : cx < 68 ? 1 : cx < 188 ? 2 : 4, sep)[0];
-    const y = shift(0, sep)[1];
+    const host = cx < 30 ? 0 : cx < 64 ? 1 : cx < 184 ? 2 : 4;
+    const x = cx + shift(cx < 34 ? 0 : cx < 68 ? 1 : cx < 188 ? 2 : 4, sep)[0] - shift(host, sep)[0];
+    const y = shift(0, sep)[1] - shift(host, sep)[1];
     prismAt(car, x, y + 20, x + 18, y + 32, TOP + 1, TOP + 8, 3);
     prismAt(cab, x + 2, y + 22, x + 9, y + 30, TOP + 8, TOP + 13, 2);
-    const host = cx < 30 ? 0 : cx < 64 ? 1 : cx < 184 ? 2 : 4;
     if (host !== home || car.g.parentNode !== layers[host].g) {
       home = host;
       layers[host].g.insertBefore(car.g, layers[host].over);

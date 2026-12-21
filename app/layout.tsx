@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Hedvig_Letters_Serif } from "next/font/google";
+import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { profile } from "@/content/profile";
 import "./globals.css";
 
-const display = Hedvig_Letters_Serif({ subsets: ["latin"], variable: "--f-display" });
-const body = Geist({ subsets: ["latin"], variable: "--f-body" });
+// the wide cut comes from the width axis
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--f-display" });
+const body = Inter({ subsets: ["latin"], variable: "--f-body" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

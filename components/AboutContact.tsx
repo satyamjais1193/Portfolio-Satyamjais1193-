@@ -1,4 +1,5 @@
 import { CopyEmail } from "@/components/CopyEmail";
+import { Letters } from "@/components/Letters";
 import { coreSubjects, education, problemSolving, skillGroups } from "@/content/about";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
@@ -9,7 +10,7 @@ export function About() {
   return (
     <section id="about" className="about wrap" aria-labelledby="about-title">
       <header>
-        <h2 id="about-title">About</h2>
+        <h2 id="about-title"><Letters text="About" /></h2>
         <p className="lead">{profile.availability}</p>
         <p>{profile.location}</p>
       </header>
@@ -40,7 +41,7 @@ export function About() {
 export function Education() {
   return (
     <section id="education" className="education wrap" aria-labelledby="education-title">
-      <h2 id="education-title">Education</h2>
+      <h2 id="education-title"><Letters text="Education" /></h2>
       <ol>
         {education.map((e) => (
           <li key={e.level}>
@@ -66,7 +67,7 @@ export function Contact() {
   ];
   return (
     <footer id="contact" className="contact wrap" aria-labelledby="contact-title">
-      <h2 id="contact-title">Hire me</h2>
+      <h2 id="contact-title"><Letters text="Hire me" /></h2>
       <p className="email">
         <a href={`mailto:${profile.email}`}>{profile.email}</a>
       </p>

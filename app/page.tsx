@@ -1,5 +1,6 @@
 import { About, Contact, Education } from "@/components/AboutContact";
-import { HeroMachine } from "@/components/Machine";
+import { Letters } from "@/components/Letters";
+import { Orbit } from "@/components/Orbit";
 import { ProjectScene, type SceneProps } from "@/components/ProjectScene";
 import { SectionRail } from "@/components/SectionRail";
 import { profile } from "@/content/profile";
@@ -22,6 +23,8 @@ const SECTIONS = [
   { id: "education", name: "Education" },
   { id: "contact", name: "Hire me" },
 ];
+
+const MACHINES = SECTIONS.slice(1, 1 + SCENES.length).map(({ id, name }) => ({ slug: id, name }));
 
 function scene(slug: SceneProps["slug"], layout: SceneProps["layout"]): SceneProps {
   const project = projects.find((p) => p.slug === slug)!;
@@ -51,28 +54,26 @@ export default function Home() {
   return (
     <>
       <SectionRail sections={SECTIONS} />
-      <div className="hero-track" id="top">
-      <div className="studio proof">
-        <div className="wrap hero">
-          <h1>Satyam Jaiswal</h1>
-          <div className="words">
-            <p className="claim">I build AI that checks its own work.</p>
-            <div className="actions">
-              <a className="btn primary" href="#projects">See the projects</a>
-              <a className="btn" href="#ask">Ask about me</a>
-            </div>
+      <header className="hero" id="top">
+        <Orbit machines={MACHINES} />
+        <div className="words">
+          <h1><Letters text={profile.name} /></h1>
+          <p className="claim"><Letters text="I build AI that checks its own work." /></p>
+          <p className="lead">Final-year AI and ML student at VIT Bhopal, looking for an AI Engineer role.</p>
+          <div className="actions">
+            <a className="btn primary" href="#projects">See the projects</a>
+            <a className="btn" href="#ask">Ask about me</a>
           </div>
-          <HeroMachine className="sheet" />
+          <a className="resume" href="/resume.pdf" download="Satyam-Jaiswal-resume.pdf">Download resume</a>
         </div>
-      </div>
-      </div>
+      </header>
       <main id="projects">
         {SCENES.map(([slug, layout]) => (
           <ProjectScene key={slug} {...scene(slug, layout)} />
         ))}
       </main>
       <section id="ask" className="ask wrap" aria-labelledby="ask-title">
-        <h2 id="ask-title">Ask about me</h2>
+        <h2 id="ask-title"><Letters text="Ask about me" /></h2>
         <p className="lead">
           Have a question? <a href={`mailto:${profile.email}`}>Email me</a>.
         </p>

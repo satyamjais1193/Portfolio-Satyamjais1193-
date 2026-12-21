@@ -60,9 +60,19 @@ function mount({ stage, svg, read }, value) {
     if (key === drawn) return;
     drawn = key;
     layers.forEach((l, i) => {
-      const def = LAYERS[i], [ox, oy, oz] = place3(def, sep), a = acts[i];
-      prismAt(l.base, ox + 0.6, oy + 0.6, ox + def.size[0] - 0.6, oy + def.size[1] - 0.6, oz, oz + TOP, 4);
+      // coming apart only slides the layer; its shapes are redrawn when a part moves
+      const def = LAYERS[i], a = acts[i];
+      if (l.sep !== sep) {
+        const here = P(...place3(def, sep)), home = P(...place3(def, 0));
+        l.sep = sep;
+        l.g.setAttribute("transform", `translate(${(here[0] - home[0]).toFixed(2)} ${(here[1] - home[1]).toFixed(2)})`);
+      }
+      if (l.a0 === a) return;
+      const first = l.a0 === undefined, [ox, oy, oz] = place3(def, 0);
+      l.a0 = a;
+      if (first) prismAt(l.base, ox + 0.6, oy + 0.6, ox + def.size[0] - 0.6, oy + def.size[1] - 0.6, oz, oz + TOP, 4);
       for (const { p, s, el } of l.parts) {
+        if (!first && !p.m) continue;
         const [dx, dy, dz] = p.m && !(p.k === "l" && !p.pts) ? p.m(a) : [0, 0, 0];
         const at = (x, y, z) => P(ox + x + dx, oy + y + dy, oz + z + dz);
         if (p.k === "b") {

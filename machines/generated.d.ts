@@ -8,12 +8,13 @@ export type Figure<M extends Mounted = Mounted> = {
   name: string;
   range: [number, number, number];
   mount: (
-    els: { stage: Element; svg: SVGSVGElement; read: { textContent: string | null } },
+    els: { stage: Element; svg: SVGSVGElement; read: { textContent: string | null }; which?: string },
     value: number,
   ) => M;
 };
 export const HL: { inject: (root: Document) => void };
-export const hero: Figure;
+/** One small machine; `which` is the project slug. */
+export const mini: Figure;
 export const tripmate: Figure<Scene>;
 export const tubetutor: Figure<Scene>;
 export const verity: Figure<Scene>;
