@@ -12,8 +12,12 @@ export type SceneLayer = {
   check: boolean;
 };
 
+export type Slug = "tripmate" | "tubetutor" | "verity" | "interviewprepai" | "educonnect" | "eventora";
+
 export type SceneProps = {
-  slug: "tripmate";
+  slug: Slug;
+  /** Where the machine sits against the words, so the scenes differ. */
+  layout: "left" | "right" | "top";
   name: string;
   kind: string;
   summary: string;
@@ -40,6 +44,7 @@ export function ProjectScene(p: SceneProps) {
   const svg = useRef<SVGSVGElement>(null);
   const machine = useRef<Scene | null>(null);
   const [still, setStill] = useState(true);
+  const [near, setNear] = useState(false);
   const [anchors, setAnchors] = useState<[number, number][]>([]);
   const [apart, setApart] = useState(true);
   const [active, setActive] = useState(-1);
@@ -53,7 +58,23 @@ export function ProjectScene(p: SceneProps) {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  // each machine loads only as its scene comes close
   useEffect(() => {
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          watch.disconnect();
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    if (section.current) watch.observe(section.current);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near) return;
     let gone = false;
     let cleanup = () => {};
 
@@ -109,7 +130,7 @@ export function ProjectScene(p: SceneProps) {
       gone = true;
       cleanup();
     };
-  }, [still, beats, p.slug, p.layers]);
+  }, [near, still, beats, p.slug, p.layers]);
 
   useEffect(() => {
     machine.current?.show(active < p.layers.length ? active : -1);
@@ -122,7 +143,7 @@ export function ProjectScene(p: SceneProps) {
     <section
       ref={section}
       id={p.slug}
-      className={`scene ${still ? "is-still" : ""}`}
+      className={`scene scene-${p.layout} ${still ? "is-still" : ""}`}
       style={{ "--beats": beats } as React.CSSProperties}
       aria-labelledby={`${p.slug}-title`}
     >
@@ -165,7 +186,7 @@ export function ProjectScene(p: SceneProps) {
             </noscript>
             <ul className={`tags ${apart ? "shown" : ""}`} aria-label={`Parts of ${p.name}`}>
               {anchors.map(([x, y], i) => (
-                <li key={p.layers[i].id} style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>
+                <li key={p.layers[i].id} style={{ left: `${Math.min(0.85, Math.max(0.15, x)) * 100}%`, top: `${y * 100}%` }}>
                   <a
                     href={p.layers[i].url}
                     target="_blank"

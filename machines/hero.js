@@ -8,7 +8,7 @@ const {
   tween, tset, tval, tdone, disposer, pointer, register,
 } = HL;
 
-const T = 46, GAP = 16, TOP = 6, S = 1.93;
+const T = 46, GAP = 27, TOP = 6, S = 1.7;
 const NAMES = ["tripmate", "tubetutor", "verity", "interviewprepai", "educonnect", "eventora"];
 const CELLS = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
 

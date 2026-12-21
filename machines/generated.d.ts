@@ -15,3 +15,8 @@ export type Figure<M extends Mounted = Mounted> = {
 export const HL: { inject: (root: Document) => void };
 export const hero: Figure;
 export const tripmate: Figure<Scene>;
+export const tubetutor: Figure<Scene>;
+export const verity: Figure<Scene>;
+export const interviewprepai: Figure<Scene>;
+export const educonnect: Figure<Scene>;
+export const eventora: Figure<Scene>;

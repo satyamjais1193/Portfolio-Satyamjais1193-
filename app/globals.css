@@ -82,6 +82,12 @@ a.btn:active, nav a:active { transform: translateY(1px); }
 .scene .tags a.check { text-decoration: underline; text-decoration-color: var(--color-check); }
 .scene .tags a.on, .scene .tags a:hover { border-color: var(--color-ink); }
 .scene-list { display: none; }
+@media (min-width: 60.01rem) {
+  .scene-right .scene-view { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-areas: "figure head" "figure beat"; }
+  .scene-top .scene-view { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr); align-content: stretch; grid-template-areas: "head beat" "figure figure"; }
+  .scene-top .scene-head { align-self: start; padding-bottom: 0; }
+  .scene-top .scene-frame { width: min(100%, calc((100svh - 24rem) * 1.25)); }
+}
 
 /* already apart, everything listed: reduced motion, short screens, no script */
 .scene.is-still { height: auto; }
@@ -100,3 +106,30 @@ a.btn:active, nav a:active { transform: translateY(1px); }
   .scene-frame { width: calc(100% + 1.5 * var(--gutter)); flex: none; }
   .scene .tags a { font-size: 0.75rem; min-height: 28px; padding: 0 4px; }
 }
+
+/* The hero is held for a short scroll while the six machines come apart. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 40rem) and (scripting: enabled) {
+  .hero-track { height: 180svh; }
+  .hero-track > .studio { position: sticky; top: 0; height: 100svh; }
+}
+.studio .sheet [data-hairline] { cursor: pointer; }
+
+/* Ask, About, Contact */
+.ask, .about, .contact { padding-block: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-ink); }
+.ask h2, .about h2, .contact h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.25rem, 3vw + 1rem, 3.5rem); line-height: 1.05; margin-bottom: var(--space-md); }
+.ask a, .skills .shown-in a, .contact li a, .email a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.about header { max-width: 60ch; margin-bottom: var(--space-xl); }
+.skills { margin: 0; border-top: var(--rule-hair) solid var(--color-ink); }
+.skills > div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr); gap: var(--space-md); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.skills dt { font-family: var(--font-display); font-size: var(--text-lead); }
+.skills dd { margin: 0; color: var(--color-ink-2); }
+.skills .shown-in { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); }
+.skills .shown-in a, .contact li a { display: inline-flex; align-items: center; min-height: 44px; }
+.solving { margin-top: var(--space-xl); max-width: 60ch; }
+.solving h3 { font-size: var(--text-md); font-weight: 500; margin: 0 0 var(--space-xs); }
+.solving .core { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.email { font-family: var(--font-display); font-size: clamp(1.25rem, 4vw, 3rem); margin-bottom: var(--space-lg); overflow-wrap: anywhere; }
+.contact ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); list-style: none; margin: var(--space-lg) 0 0; padding: 0; }
+.contact .btn { font: inherit; font-weight: 500; background: transparent; cursor: pointer; }
+.contact .btn.primary { background: var(--color-accent); }
+@media (max-width: 40rem) { .skills > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); } }

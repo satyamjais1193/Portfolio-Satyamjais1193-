@@ -9,7 +9,8 @@ const page = await browser.newPage({ reducedMotion: "reduce" });
 await page.goto(process.argv[3] ?? "http://localhost:3000", { waitUntil: "networkidle" });
 mkdirSync("public/machines", { recursive: true });
 
-for (const [name, selector] of [["hero", ".sheet svg"], ["tripmate", "#tripmate .scene-frame svg"]]) {
+for (const [name, selector] of [["hero", ".sheet svg"], ...["tripmate", "tubetutor", "verity", "interviewprepai", "educonnect", "eventora"].map((n) => [n, `#${n} .scene-frame svg`])]) {
+  await page.locator(selector).scrollIntoViewIfNeeded();
   await page.locator(`${selector} path`).first().waitFor();
   await page.waitForTimeout(800);
   const svg = await page.locator(selector).evaluate((node) => {

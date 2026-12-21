@@ -31,7 +31,21 @@ export function HeroMachine({ className }: { className?: string }) {
           return null;
         },
       };
-      destroy = hero.mount({ stage: stage.current, svg: svg.current, read }, hero.range[1]).destroy;
+      const machine = hero.mount({ stage: stage.current, svg: svg.current, read }, hero.range[1]);
+      // the first scroll breaks the block into six
+      const track = stage.current.closest<HTMLElement>(".hero-track");
+      const scroll = () => {
+        if (!track) return;
+        const room = track.offsetHeight - window.innerHeight;
+        const progress = room > 0 ? Math.min(1, Math.max(0, window.scrollY / (room * 0.85))) : 0;
+        machine.set(hero.range[1] + progress * (1 - hero.range[1]));
+      };
+      window.addEventListener("scroll", scroll, { passive: true });
+      scroll();
+      destroy = () => {
+        window.removeEventListener("scroll", scroll);
+        machine.destroy();
+      };
     });
     return () => {
       gone = true;
@@ -44,6 +58,10 @@ export function HeroMachine({ className }: { className?: string }) {
       <div
         ref={stage}
         data-hairline=""
+        onClick={() => {
+          const slug = Object.keys(NAMES).find((k) => NAMES[k] === under);
+          if (slug) document.getElementById(slug)?.scrollIntoView();
+        }}
         role="img"
         aria-label="System diagram: six machines, one for each project, locked together. In each one the checking part is coloured."
       >

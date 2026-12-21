@@ -1,11 +1,23 @@
+import { About, Contact } from "@/components/AboutContact";
 import { HeroMachine } from "@/components/Machine";
 import { ProjectScene, type SceneProps } from "@/components/ProjectScene";
+import { profile } from "@/content/profile";
 import { codeUrl, projects } from "@/content/projects";
 
-function scene(slug: SceneProps["slug"]): SceneProps {
+const SCENES: [SceneProps["slug"], SceneProps["layout"]][] = [
+  ["tripmate", "left"],
+  ["tubetutor", "right"],
+  ["verity", "top"],
+  ["interviewprepai", "left"],
+  ["educonnect", "right"],
+  ["eventora", "top"],
+];
+
+function scene(slug: SceneProps["slug"], layout: SceneProps["layout"]): SceneProps {
   const project = projects.find((p) => p.slug === slug)!;
   return {
     slug,
+    layout,
     name: project.name,
     kind: project.kind,
     summary: project.summary,
@@ -27,6 +39,7 @@ function scene(slug: SceneProps["slug"]): SceneProps {
 export default function Home() {
   return (
     <>
+      <div className="hero-track">
       <div className="studio proof">
         <header className="wrap">
           <nav className="site-nav" aria-label="Sections">
@@ -49,9 +62,20 @@ export default function Home() {
           <HeroMachine className="sheet" />
         </div>
       </div>
+      </div>
       <main id="projects">
-        <ProjectScene {...scene("tripmate")} />
+        {SCENES.map(([slug, layout]) => (
+          <ProjectScene key={slug} {...scene(slug, layout)} />
+        ))}
       </main>
+      <section id="ask" className="ask wrap" aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask about me</h2>
+        <p className="lead">
+          Have a question? <a href={`mailto:${profile.email}`}>Email me</a>.
+        </p>
+      </section>
+      <About />
+      <Contact />
     </>
   );
 }
