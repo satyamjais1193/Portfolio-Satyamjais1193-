@@ -43,3 +43,10 @@ next-env.d.ts
 # resumes used as source material: never commit or deploy
 content/*.pdf
 !.env.example
+
+# generated: machine bundle and hairline look sheets
+machines/generated.js
+machines/hairline-*
+
+# design tool state
+.hallmark/

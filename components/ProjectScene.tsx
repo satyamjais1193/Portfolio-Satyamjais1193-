@@ -1,0 +1,235 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Scene } from "@/machines/generated";
+
+export type SceneLayer = {
+  id: string;
+  name: string;
+  line: string;
+  url: string;
+  where: string;
+  check: boolean;
+};
+
+export type SceneProps = {
+  slug: "tripmate";
+  name: string;
+  kind: string;
+  summary: string;
+  stack: string[];
+  problem: { title: string; story: string } | null;
+  repo: string;
+  live: string | null;
+  layers: SceneLayer[];
+};
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+// share of the scroll: held together, coming apart, then one layer at a time
+const HOLD = 0.08;
+const APART = 0.3;
+
+/**
+ * One project: the machine is held in view while scrolling pulls it apart and
+ * then visits each layer. With reduced motion, a short screen or no script, it
+ * is already apart and every layer is listed.
+ */
+export function ProjectScene(p: SceneProps) {
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const machine = useRef<Scene | null>(null);
+  const [still, setStill] = useState(true);
+  const [anchors, setAnchors] = useState<[number, number][]>([]);
+  const [apart, setApart] = useState(true);
+  const [active, setActive] = useState(-1);
+  const beats = p.layers.length + (p.problem ? 1 : 0);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 34rem)");
+    const update = () => setStill(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    let gone = false;
+    let cleanup = () => {};
+
+    (async () => {
+      const [figures, { gsap }, { ScrollTrigger }] = await Promise.all([
+        import("@/machines/generated"),
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (gone || !section.current || !stage.current || !svg.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+      figures.HL.inject(document);
+
+      // the figure reports which layer the pointer is on
+      const read = {
+        set textContent(id: string | null) {
+          const n = p.layers.findIndex((l) => l.id === id);
+          if (n >= 0) setActive(n);
+        },
+        get textContent() {
+          return null;
+        },
+      };
+      const m = figures[p.slug].mount({ stage: stage.current, svg: svg.current, read }, still ? 1 : 0);
+      machine.current = m;
+      setAnchors(m.anchors);
+      setApart(still);
+      setActive(-1);
+
+      const trigger = still
+        ? null
+        : ScrollTrigger.create({
+            trigger: section.current,
+            start: "top top",
+            end: "bottom bottom",
+            onUpdate: ({ progress }) => {
+              const sep = clamp((progress - HOLD) / (APART - HOLD));
+              m.set(sep);
+              setApart(sep > 0.95);
+              const beat = progress < APART ? -1 : Math.floor(((progress - APART) / (1 - APART)) * beats);
+              setActive(Math.min(beat, beats - 1));
+            },
+          });
+
+      cleanup = () => {
+        trigger?.kill();
+        m.destroy();
+        machine.current = null;
+      };
+    })();
+
+    return () => {
+      gone = true;
+      cleanup();
+    };
+  }, [still, beats, p.slug, p.layers]);
+
+  useEffect(() => {
+    machine.current?.show(active < p.layers.length ? active : -1);
+  }, [active, p.layers.length]);
+
+  const layer = active >= 0 ? p.layers[active] : undefined;
+  const onProblem = !!p.problem && active === p.layers.length;
+
+  return (
+    <section
+      ref={section}
+      id={p.slug}
+      className={`scene ${still ? "is-still" : ""}`}
+      style={{ "--beats": beats } as React.CSSProperties}
+      aria-labelledby={`${p.slug}-title`}
+    >
+      <div className="scene-view wrap">
+        <header className="scene-head">
+          <h2 id={`${p.slug}-title`}>{p.name}</h2>
+          <p className="kind">{p.kind}</p>
+          <p className="lead">{p.summary}</p>
+          <div className="actions">
+            {p.live && (
+              <a className="btn primary" href={p.live} target="_blank" rel="noreferrer">
+                Open live demo
+              </a>
+            )}
+            <a className="btn" href={p.repo} target="_blank" rel="noreferrer">
+              Read the code
+            </a>
+          </div>
+          {p.live && <p className="note">The demo can take a minute to wake.</p>}
+        </header>
+
+        <div className="scene-figure">
+          <div className="scene-frame">
+            <div
+              ref={stage}
+              data-hairline=""
+              aria-hidden="true"
+              onClick={(e) => {
+                // a mouse click on a part opens its file; touch only selects it
+                if (layer && (e.nativeEvent as PointerEvent).pointerType === "mouse")
+                  window.open(layer.url, "_blank", "noreferrer");
+              }}
+            >
+              <svg ref={svg} viewBox="0 0 400 320" />
+            </div>
+            <noscript>
+              <style>{".scene [data-hairline]{display:none}"}</style>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/machines/${p.slug}.svg`} alt="" width={400} height={320} />
+            </noscript>
+            <ul className={`tags ${apart ? "shown" : ""}`} aria-label={`Parts of ${p.name}`}>
+              {anchors.map(([x, y], i) => (
+                <li key={p.layers[i].id} style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>
+                  <a
+                    href={p.layers[i].url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${p.layers[i].check ? "check" : ""} ${active === i ? "on" : ""}`}
+                    aria-label={`${p.layers[i].name}: open ${p.layers[i].where}`}
+                    onFocus={() => {
+                      machine.current?.set(1);
+                      setApart(true);
+                      setActive(i);
+                    }}
+                    onPointerEnter={() => setActive(i)}
+                  >
+                    {p.layers[i].name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="scene-beat">
+          {layer ? (
+            <div key={layer.id}>
+              <h3 className={layer.check ? "check" : ""}>{layer.name}</h3>
+              <p>{layer.line}</p>
+              <a href={layer.url} target="_blank" rel="noreferrer">
+                Open {layer.where}
+              </a>
+            </div>
+          ) : onProblem && p.problem ? (
+            <div>
+              <h3>Hardest problem: {p.problem.title.toLowerCase()}</h3>
+              <p>{p.problem.story}</p>
+            </div>
+          ) : (
+            <div>
+              <p>Scroll to take it apart.</p>
+              <p className="stack">{p.stack.join(", ")}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="scene-list">
+          <ol>
+            {p.layers.map((l) => (
+              <li key={l.id}>
+                <h3 className={l.check ? "check" : ""}>{l.name}</h3>
+                <p>{l.line}</p>
+                <a href={l.url} target="_blank" rel="noreferrer">
+                  Open {l.where}
+                </a>
+              </li>
+            ))}
+          </ol>
+          {p.problem && (
+            <>
+              <h3>Hardest problem: {p.problem.title.toLowerCase()}</h3>
+              <p>{p.problem.story}</p>
+            </>
+          )}
+          <p className="stack">{p.stack.join(", ")}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
