@@ -5,6 +5,8 @@
 export type Layer = {
   id: string;
   name: string;
+  /** What the linked code uses. */
+  tech: string[];
   line: string;
   file: string;
   lines: [start: number, end: number];
@@ -74,6 +76,7 @@ export const projects: Project[] = [
       {
         id: "gate",
         name: "Guardrail gate",
+        tech: ["LangGraph", "Gemini"],
         line: "Turns away off-topic or unsafe requests before any agent spends a call.",
         file: "backend.py",
         lines: [148, 203],
@@ -83,6 +86,7 @@ export const projects: Project[] = [
       {
         id: "supervisor",
         name: "Supervisor",
+        tech: ["LangGraph", "Gemini"],
         line: "Picks only the specialists this trip needs.",
         file: "backend.py",
         lines: [205, 275],
@@ -91,6 +95,7 @@ export const projects: Project[] = [
       {
         id: "agents",
         name: "Five agents",
+        tech: ["Gemini", "MCP"],
         line: "Flight, hotel, weather, budget and itinerary run in turn and share one state.",
         file: "backend.py",
         lines: [319, 534],
@@ -99,6 +104,7 @@ export const projects: Project[] = [
       {
         id: "mcp",
         name: "Three MCP servers",
+        tech: ["MCP", "Tavily"],
         line: "Bring in web search, flight data and weather.",
         file: "mcp_client.py",
         lines: [109, 146],
@@ -107,6 +113,7 @@ export const projects: Project[] = [
       {
         id: "review",
         name: "Human review",
+        tech: ["LangGraph"],
         line: "Holds the draft until a person approves it or sends it back with notes.",
         file: "backend.py",
         lines: [540, 563],
@@ -146,6 +153,7 @@ export const projects: Project[] = [
       {
         id: "transcript",
         name: "Transcript reel",
+        tech: ["youtube-transcript-api"],
         line: "Fetches English or Hindi captions and cleans them into plain text.",
         file: "transcript.py",
         lines: [109, 155],
@@ -154,6 +162,7 @@ export const projects: Project[] = [
       {
         id: "notes",
         name: "Notes printer",
+        tech: ["LangChain", "Gemini"],
         line: "Writes the notes, in parts for long lectures, then combines them.",
         file: "notes.py",
         lines: [76, 119],
@@ -162,6 +171,7 @@ export const projects: Project[] = [
       {
         id: "index",
         name: "Top-4 index",
+        tech: ["FAISS", "LangChain"],
         line: "Finds the four transcript chunks closest to a question.",
         file: "chat.py",
         lines: [21, 45],
@@ -170,6 +180,7 @@ export const projects: Project[] = [
       {
         id: "inspector",
         name: "Quiz inspector",
+        tech: ["LangGraph", "Pydantic"],
         line: "Checks count, options and answers, and level balance on mixed quizzes.",
         file: "quiz.py",
         lines: [103, 136],
@@ -206,6 +217,7 @@ export const projects: Project[] = [
       {
         id: "feed",
         name: "Document feed",
+        tech: ["LangChain", "FAISS"],
         line: "Splits each PDF into chunks tagged with file and page.",
         file: "langraph_rag_backend.py",
         lines: [149, 206],
@@ -214,6 +226,7 @@ export const projects: Project[] = [
       {
         id: "retriever",
         name: "Retriever",
+        tech: ["LangGraph", "FAISS"],
         line: "Pulls the closest passages from this chat's own index.",
         file: "self_rag.py",
         lines: [277, 282],
@@ -222,6 +235,7 @@ export const projects: Project[] = [
       {
         id: "grader",
         name: "Grader",
+        tech: ["Gemini", "Pydantic"],
         line: "Keeps only the passages that help answer the question.",
         file: "self_rag.py",
         lines: [284, 294],
@@ -230,6 +244,7 @@ export const projects: Project[] = [
       {
         id: "self-check",
         name: "Self-check",
+        tech: ["Gemini", "Pydantic"],
         line: "Asks whether each claim is supported and whether the answer is useful.",
         file: "self_rag.py",
         lines: [327, 347],
@@ -239,6 +254,7 @@ export const projects: Project[] = [
       {
         id: "citation",
         name: "Citation stamp",
+        tech: ["Python"],
         line: "Lists the file and page, or web link, behind the answer.",
         file: "self_rag.py",
         lines: [410, 440],
@@ -277,6 +293,7 @@ export const projects: Project[] = [
       {
         id: "upload",
         name: "Upload hopper",
+        tech: ["Express", "pdf-parse"],
         line: "Takes the resume and job description and reads the PDF's text.",
         file: "Backend/src/controllers/interview.controller.js",
         lines: [12, 45],
@@ -285,6 +302,7 @@ export const projects: Project[] = [
       {
         id: "queue",
         name: "Job queue",
+        tech: ["BullMQ", "Redis"],
         line: "Holds the slow AI work and retries it with backoff.",
         file: "Backend/src/queues/ai.queue.js",
         lines: [11, 21],
@@ -293,6 +311,7 @@ export const projects: Project[] = [
       {
         id: "schema",
         name: "Schema mould",
+        tech: ["Zod", "Gemini"],
         line: "Fixes the shape Gemini's reply must take.",
         file: "Backend/src/services/ai.service.js",
         lines: [10, 32],
@@ -302,6 +321,7 @@ export const projects: Project[] = [
       {
         id: "score",
         name: "Match scale",
+        tech: ["MongoDB"],
         line: "Stores the match score, limited to 0 to 100.",
         file: "Backend/src/models/interviewReport.model.js",
         lines: [78, 82],
@@ -310,6 +330,7 @@ export const projects: Project[] = [
       {
         id: "reports",
         name: "Slim report list",
+        tech: ["Express", "MongoDB"],
         line: "Leaves the large fields out of the saved-reports list.",
         file: "Backend/src/controllers/interview.controller.js",
         lines: [96, 103],
@@ -347,6 +368,7 @@ export const projects: Project[] = [
       {
         id: "doors",
         name: "Three doors",
+        tech: ["Express", "MongoDB"],
         line: "Student, instructor and admin routes each check the account's role.",
         file: "server/middleware/auth.js",
         lines: [45, 98],
@@ -355,6 +377,7 @@ export const projects: Project[] = [
       {
         id: "courses",
         name: "Classrooms",
+        tech: ["Express"],
         line: "Instructors build courses in sections and lessons.",
         file: "server/routes/Course.js",
         lines: [58, 84],
@@ -363,6 +386,7 @@ export const projects: Project[] = [
       {
         id: "checkout",
         name: "Checkout",
+        tech: ["Razorpay", "MongoDB"],
         line: "Prices the courses on the server and opens a payment order.",
         file: "server/controllers/payments.js",
         lines: [14, 72],
@@ -371,6 +395,7 @@ export const projects: Project[] = [
       {
         id: "turnstile",
         name: "Payment turnstile",
+        tech: ["Razorpay", "Node.js"],
         line: "Recomputes the payment signature and opens only when it matches.",
         file: "server/controllers/payments.js",
         lines: [93, 106],
@@ -380,6 +405,7 @@ export const projects: Project[] = [
       {
         id: "enrol",
         name: "Register",
+        tech: ["MongoDB"],
         line: "Adds the course to the student and starts tracking progress.",
         file: "server/controllers/payments.js",
         lines: [142, 199],
@@ -412,6 +438,7 @@ export const projects: Project[] = [
       {
         id: "events",
         name: "Event board",
+        tech: ["Express", "MongoDB"],
         line: "Lists events, filtered by category or title.",
         file: "server/controllers/eventController.js",
         lines: [3, 14],
@@ -420,6 +447,7 @@ export const projects: Project[] = [
       {
         id: "code-lock",
         name: "Code lock",
+        tech: ["Express", "MongoDB"],
         line: "A booking goes through only with the emailed one-time code.",
         file: "server/controllers/bookingController.js",
         lines: [24, 28],
@@ -429,6 +457,7 @@ export const projects: Project[] = [
       {
         id: "pending",
         name: "Pending tray",
+        tech: ["Express", "MongoDB"],
         line: "Every request starts as pending and unpaid.",
         file: "server/controllers/bookingController.js",
         lines: [39, 45],
@@ -437,6 +466,7 @@ export const projects: Project[] = [
       {
         id: "confirm",
         name: "Admin lever",
+        tech: ["Express", "MongoDB"],
         line: "An admin confirms the booking and records payment.",
         file: "server/controllers/bookingController.js",
         lines: [55, 72],
@@ -445,6 +475,7 @@ export const projects: Project[] = [
       {
         id: "seats",
         name: "Seat rack",
+        tech: ["MongoDB"],
         line: "A seat leaves the rack only on confirmation.",
         file: "server/controllers/bookingController.js",
         lines: [74, 75],

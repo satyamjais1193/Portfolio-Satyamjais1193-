@@ -1,6 +1,7 @@
-import { About, Contact } from "@/components/AboutContact";
+import { About, Contact, Education } from "@/components/AboutContact";
 import { HeroMachine } from "@/components/Machine";
 import { ProjectScene, type SceneProps } from "@/components/ProjectScene";
+import { SectionRail } from "@/components/SectionRail";
 import { profile } from "@/content/profile";
 import { codeUrl, projects } from "@/content/projects";
 
@@ -11,6 +12,15 @@ const SCENES: [SceneProps["slug"], SceneProps["layout"]][] = [
   ["interviewprepai", "left"],
   ["educonnect", "right"],
   ["eventora", "top"],
+];
+
+const SECTIONS = [
+  { id: "top", name: "Satyam" },
+  ...SCENES.map(([slug]) => ({ id: slug as string, name: projects.find((p) => p.slug === slug)!.name })),
+  { id: "ask", name: "Ask me" },
+  { id: "about", name: "About" },
+  { id: "education", name: "Education" },
+  { id: "contact", name: "Hire me" },
 ];
 
 function scene(slug: SceneProps["slug"], layout: SceneProps["layout"]): SceneProps {
@@ -28,6 +38,7 @@ function scene(slug: SceneProps["slug"], layout: SceneProps["layout"]): ScenePro
     layers: project.layers.map((l) => ({
       id: l.id,
       name: l.name,
+      tech: l.tech,
       line: l.line,
       url: codeUrl(project, l),
       where: `${l.file.split("/").pop()}, lines ${l.lines[0]} to ${l.lines[1]}`,
@@ -39,17 +50,9 @@ function scene(slug: SceneProps["slug"], layout: SceneProps["layout"]): ScenePro
 export default function Home() {
   return (
     <>
-      <div className="hero-track">
+      <SectionRail sections={SECTIONS} />
+      <div className="hero-track" id="top">
       <div className="studio proof">
-        <header className="wrap">
-          <nav className="site-nav" aria-label="Sections">
-            <ul>
-              <li><a href="#projects">Projects</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#contact">Contact</a></li>
-            </ul>
-          </nav>
-        </header>
         <div className="wrap hero">
           <h1>Satyam Jaiswal</h1>
           <div className="words">
@@ -75,6 +78,7 @@ export default function Home() {
         </p>
       </section>
       <About />
+      <Education />
       <Contact />
     </>
   );

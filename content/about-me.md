@@ -6,6 +6,7 @@ Comfortable with any location and shift, with a slight preference for remote.
 
 ## Education
 B.Tech in Computer Science and Engineering (Artificial Intelligence and Machine Learning), Vellore Institute of Technology (VIT), Bhopal, 2023 to 2027 (expected). CGPA 8.57/10.
+Class 12, CBSE, Divine Public School, 2020 to 2021. Class 10, CBSE, St. Joseph's School, 2018 to 2019.
 
 ## Skills
 - Languages and databases: Python, SQL, JavaScript, C++, HTML, CSS, MySQL, SQLite, MongoDB.

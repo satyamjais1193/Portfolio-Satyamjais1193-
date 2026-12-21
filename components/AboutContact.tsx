@@ -1,5 +1,5 @@
 import { CopyEmail } from "@/components/CopyEmail";
-import { coreSubjects, problemSolving, skillGroups } from "@/content/about";
+import { coreSubjects, education, problemSolving, skillGroups } from "@/content/about";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 
@@ -10,8 +10,8 @@ export function About() {
     <section id="about" className="about wrap" aria-labelledby="about-title">
       <header>
         <h2 id="about-title">About</h2>
-        <p className="lead">{profile.study}. CGPA 8.57/10.</p>
-        <p>{profile.availability} {profile.location}</p>
+        <p className="lead">{profile.availability}</p>
+        <p>{profile.location}</p>
       </header>
       <dl className="skills">
         {skillGroups.map((g) => (
@@ -33,6 +33,26 @@ export function About() {
         <p>{problemSolving.jee}</p>
         <p className="core">Also: {coreSubjects}.</p>
       </div>
+    </section>
+  );
+}
+
+export function Education() {
+  return (
+    <section id="education" className="education wrap" aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      <ol>
+        {education.map((e) => (
+          <li key={e.level}>
+            <p className="years">{e.years}</p>
+            <div>
+              <h3>{e.level}</h3>
+              <p>{e.place}</p>
+              {e.note && <p>{e.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import type { Scene } from "@/machines/generated";
 export type SceneLayer = {
   id: string;
   name: string;
+  tech: string[];
   line: string;
   url: string;
   where: string;
@@ -108,7 +109,8 @@ export function ProjectScene(p: SceneProps) {
         ? null
         : ScrollTrigger.create({
             trigger: section.current,
-            start: "top top",
+            // below the link bar on narrow screens
+            start: () => `top ${getComputedStyle(section.current!.firstElementChild!).top}`,
             end: "bottom bottom",
             onUpdate: ({ progress }) => {
               const sep = clamp((progress - HOLD) / (APART - HOLD));
@@ -152,6 +154,11 @@ export function ProjectScene(p: SceneProps) {
           <h2 id={`${p.slug}-title`}>{p.name}</h2>
           <p className="kind">{p.kind}</p>
           <p className="lead">{p.summary}</p>
+          <ul className="tech" aria-label={`Tech used in ${p.name}`}>
+            {p.stack.map((t) => (
+              <li key={t} className={layer?.tech.includes(t) ? "on" : ""}>{t}</li>
+            ))}
+          </ul>
           <div className="actions">
             {p.live && (
               <a className="btn primary" href={p.live} target="_blank" rel="noreferrer">
@@ -200,7 +207,8 @@ export function ProjectScene(p: SceneProps) {
                     }}
                     onPointerEnter={() => setActive(i)}
                   >
-                    {p.layers[i].name}
+                    <span>{p.layers[i].name}</span>
+                    <small>{p.layers[i].tech.join(", ")}</small>
                   </a>
                 </li>
               ))}
@@ -213,19 +221,19 @@ export function ProjectScene(p: SceneProps) {
             <div key={layer.id}>
               <h3 className={layer.check ? "check" : ""}>{layer.name}</h3>
               <p>{layer.line}</p>
+              <p className="with">Uses {layer.tech.join(", ")}</p>
               <a href={layer.url} target="_blank" rel="noreferrer">
                 Open {layer.where}
               </a>
             </div>
           ) : onProblem && p.problem ? (
             <div>
-              <h3>Hardest problem: {p.problem.title.toLowerCase()}</h3>
+              <h3>Hardest problem: {p.problem.title}</h3>
               <p>{p.problem.story}</p>
             </div>
           ) : (
             <div>
               <p>Scroll to take it apart.</p>
-              <p className="stack">{p.stack.join(", ")}</p>
             </div>
           )}
         </div>
@@ -236,6 +244,7 @@ export function ProjectScene(p: SceneProps) {
               <li key={l.id}>
                 <h3 className={l.check ? "check" : ""}>{l.name}</h3>
                 <p>{l.line}</p>
+                <p className="with">Uses {l.tech.join(", ")}</p>
                 <a href={l.url} target="_blank" rel="noreferrer">
                   Open {l.where}
                 </a>
@@ -244,11 +253,10 @@ export function ProjectScene(p: SceneProps) {
           </ol>
           {p.problem && (
             <>
-              <h3>Hardest problem: {p.problem.title.toLowerCase()}</h3>
+              <h3>Hardest problem: {p.problem.title}</h3>
               <p>{p.problem.story}</p>
             </>
           )}
-          <p className="stack">{p.stack.join(", ")}</p>
         </div>
       </div>
     </section>
