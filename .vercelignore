@@ -1,2 +1,5 @@
 .env*
 content/*.pdf
+.claude
+.hallmark
+*.tsbuildinfo
