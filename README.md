@@ -45,7 +45,7 @@ cp .env.example .env.local   # optional: turns on the live chat and form
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. Every push to `main` goes live on Vercel.
 
 ## Credits
 
