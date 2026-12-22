@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { profile } from "@/content/profile";
 import "./globals.css";
+import "./skills.css";
+import "./contact.css";
 
 // the wide cut comes from the width axis
 const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--f-display" });

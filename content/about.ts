@@ -1,14 +1,4 @@
-// The About section. Skills come from the two resumes, grouped by what they
-// are used for, each pointing at the projects that show them.
-
-export const skillGroups: { use: string; skills: string; proof: string[] }[] = [
-  { use: "Agents that act", skills: "LangGraph, multi-agent systems, tool calling, MCP, guardrails, human review", proof: ["tripmate"] },
-  { use: "Answers from sources", skills: "RAG, Self-RAG, embeddings, semantic search, FAISS", proof: ["verity", "tubetutor"] },
-  { use: "Output you can check", skills: "Structured output, Pydantic, Zod, prompt engineering", proof: ["tubetutor", "interviewprepai"] },
-  { use: "Serving it", skills: "Python, FastAPI, REST APIs, Streamlit, Docker", proof: ["tripmate", "tubetutor"] },
-  { use: "Full-stack web", skills: "JavaScript, React, Redux Toolkit, Node.js, Express, Tailwind CSS", proof: ["educonnect", "interviewprepai"] },
-  { use: "Data and access", skills: "SQL, MySQL, SQLite, MongoDB, JWT, role checks, payments", proof: ["educonnect", "eventora"] },
-];
+// About, Achievements and Education. Skills are in skills.ts.
 
 export const coreSubjects = "C++, data structures and algorithms, OOP, DBMS, operating systems, computer networks";
 
@@ -19,10 +9,25 @@ export const education = [
   { years: "2018 to 2019", level: "Class 10, CBSE", place: "St. Joseph's School", note: null },
 ];
 
-/** Dated: update the numbers and the date together. */
-export const problemSolving = {
-  asOf: "December 2026",
-  leetcode: "610+ LeetCode problems: 327 medium, 60 hard, 50+ SQL. Rating 1636, top 20.2% globally.",
-  geeksforgeeks: "200+ problems on GeeksforGeeks.",
-  jee: "JEE Advanced 2022: rank 28,073 of 155,000.",
-};
+/** Every check named here is a real part of a project. */
+export const aboutLead =
+  "I'm a final-year AI and ML student at VIT Bhopal. I build LLM apps, and the parts that keep them honest: a gate that turns bad requests away, a grader that drops weak passages, an inspector that sends a bad quiz back. I also build the full-stack web apps around them.";
+
+/** Dated December 2026: update the numbers, the page and about-me.md together. */
+export const scores = [
+  { value: 610, after: "+", label: "LeetCode problems", note: "327 medium, 60 hard and 50+ SQL" },
+  { value: 1636, after: "", label: "LeetCode contest rating", note: "Top 20.2% globally" },
+  { value: 200, after: "+", label: "GeeksforGeeks problems", note: "Data structures and algorithms" },
+  { value: 28073, after: "", label: "JEE Advanced 2022 rank", note: "Of 155,000 candidates" },
+];
+
+/** From Satyam's public LeetCode profile, read on 22 December 2026. */
+export const badges = [
+  { days: 365, year: "June 2026" },
+  { days: 200, year: "2026" },
+  { days: 100, year: "2026" },
+  { days: 50, year: "2026" },
+  { days: 200, year: "2025" },
+  { days: 100, year: "2025" },
+  { days: 50, year: "2025" },
+];

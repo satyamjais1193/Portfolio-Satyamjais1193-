@@ -1,0 +1,17 @@
+/* The message form in Hire me */
+.contact-form { display: grid; gap: var(--space-lg); width: 100%; min-width: 0; box-sizing: border-box; padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
+.contact-form p { margin: 0; }
+.contact-form .field { display: grid; gap: var(--space-xs); min-width: 0; }
+.contact-form label { font-size: var(--text-sm); color: var(--color-ink-2); }
+.contact-form :is(input, textarea) { width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; margin: 0; padding: var(--space-sm); font: inherit; font-size: 1rem; color: var(--color-ink); background: var(--color-paper); border: var(--rule-hair) solid var(--color-line-soft); border-radius: 0; transition: border-color 160ms; }
+.contact-form textarea { display: block; resize: vertical; min-height: 9rem; }
+@media (hover: hover) { .contact-form :is(input, textarea):hover { border-color: var(--color-line); } }
+.contact-form [aria-invalid="true"] { border-color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.contact-form .error { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
+.contact-form .note { font-size: var(--text-sm); color: var(--color-muted); }
+.contact-form .btn { justify-self: start; }
+.contact-form .btn[aria-disabled="true"] { cursor: default; opacity: 0.7; }
+.contact-form .status { min-height: 1.55em; color: var(--color-ink-2); overflow-wrap: anywhere; }
+.contact-form .status a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.2em; }
+.contact-form .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 40rem) { .contact-form { padding: var(--space-md); } }

@@ -14,14 +14,18 @@ Class 12, CBSE, Divine Public School, 2020 to 2021. Class 10, CBSE, St. Joseph's
 - Retrieval: RAG, Self-RAG, vector embeddings, semantic search, FAISS.
 - APIs: Google Gemini API, OpenAI API, Tavily Search API.
 - Backend: FastAPI, Node.js, Express.js, REST APIs, Pydantic, JWT, role-based access control, Streamlit.
-- Frontend: React, Redux Toolkit, React Router, Tailwind CSS.
-- Tools: Git, GitHub, Docker, Razorpay, Cloudinary, Puppeteer, Zod.
+- Frontend: React, Next.js, Redux Toolkit, React Router, Tailwind CSS.
+- Tools: Git, GitHub, Docker, Vercel, Render, BullMQ, Redis, Razorpay, Cloudinary, Puppeteer, Zod.
 - Core CS: data structures and algorithms, OOP, DBMS, operating systems, computer networks.
 
 ## Problem solving (as of December 2026)
 - 610+ LeetCode problems: 327 medium, 60 hard, 50+ SQL. Rating 1636, top 20.2% globally.
 - 200+ data structures and algorithms problems on GeeksforGeeks.
 - JEE Advanced 2022: rank 28,073 among 155,000 candidates (top 18%).
+
+## Achievements
+- LeetCode 365 Days Badge, earned June 2026.
+- LeetCode 2026 badges: 50, 100 and 200 Days. LeetCode 2025 badges: 50, 100 and 200 Days.
 
 ## Contact
 Email satyamjais1193@gmail.com. LinkedIn linkedin.com/in/satyamjais1193. GitHub github.com/satyamjais1193. Codolio codolio.com/profile/satyamjais1193. LeetCode leetcode.com/u/satyamjais1193.

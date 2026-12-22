@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { tech } from "@/content/tech";
 import type { Mounted } from "@/machines/generated";
 
 const TAU = Math.PI * 2;
@@ -10,14 +11,18 @@ const CELLS = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
 const STEP = 0.4424;
 const TAIL = 14;
 
+/** Two tech tiles sit between each pair of machines. */
+const chipAngle = (j: number) => START + TAU * (Math.floor(j / 2) / 6 + ((j % 2) + 1) / 18);
+
 const out = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4);
 
 /**
  * The hero's machines. They start locked as one block, break apart into an
  * orbit round the name, and a scanner travels the orbit: each machine runs its
- * check as the scanner passes. Each one links to its project.
+ * check as the scanner passes. Each one links to its project. The tech Satyam
+ * works with rides between them: point at one to see which projects use it.
  */
-export function Orbit({ machines }: { machines: { slug: string; name: string }[] }) {
+export function Orbit({ machines }: { machines: { slug: string; name: string; stack: string[] }[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   const hold = useRef(false);
@@ -31,18 +36,21 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
     if (!root) return;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const tiles = [...root.querySelectorAll<HTMLElement>(".tile")];
+    const chips = [...root.querySelectorAll<HTMLElement>(".chip")];
     const tail = [...root.querySelectorAll<SVGPathElement>(".scanner path")];
     const minis: Mounted[] = [];
     const checks: ReturnType<typeof setTimeout>[] = [];
     let gone = false;
     let frame = 0;
-    let w = 0, h = 0, rx = 0, ry = 0, size = 0;
+    let w = 0, h = 0, rx = 0, ry = 0, size = 0, edge = 0;
     let theta = 0, scan = START - 0.6, speed = 1;
     let last = 0, born = 0;
     let over = -1;
     let seen = true;
     const aim = [0, 0], at = [0, 0];
     const grow = machines.map(() => 1);
+    const hop = chips.map(() => 0);
+    let chipOver = -1;
 
     const measure = () => {
       w = root.clientWidth;
@@ -51,6 +59,8 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
       rx = (parseFloat(css.getPropertyValue("--rx")) / 100) * w;
       ry = (parseFloat(css.getPropertyValue("--ry")) / 100) * h;
       size = tiles[0].offsetWidth;
+      // on phones the tech tiles stop at the edge of the screen
+      edge = (w - chips[0].offsetWidth) / 2 - 3;
     };
 
     const check = (i: number) => {
@@ -65,7 +75,7 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
       last = now;
       born ||= now;
       const age = now - born;
-      const still = hold.current || over >= 0;
+      const still = hold.current || over >= 0 || chipOver >= 0;
       speed += ((still ? 0 : 1) - speed) * Math.min(1, dt / 180);
       const open = age > 1500;
       if (open) theta += (dt / 110000) * TAU * speed;
@@ -91,6 +101,17 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
         if (open && gap < scan - before) check(i);
       });
 
+      chips.forEach((chip, j) => {
+        const a = chipAngle(j) + theta;
+        const k = out((age - 760 - j * 45) / 1000);
+        const gap = (((a - before) % TAU) + TAU) % TAU;
+        if (open && gap < scan - before) hop[j] = 1;
+        hop[j] = Math.max(chipOver === j ? 1 : 0, hop[j] - dt / 700);
+        const lift = Math.sin(Math.min(1, hop[j]) * Math.PI * 0.5);
+        const x = Math.max(-edge, Math.min(edge, Math.cos(a) * rx * wide + at[0] * 0.8)) * k, y = (Math.sin(a) * ry * wide + at[1] * 0.8) * k;
+        chip.style.transform = `translate(-50%, -50%) translate(${x.toFixed(2)}px, ${(y - lift * 10).toFixed(2)}px) scale(${(k * (1 + lift * 0.18)).toFixed(3)})`;
+      });
+
       tail.forEach((path, n) => {
         const p = (t: number) => `${(w / 2 + Math.cos(t) * rx * wide + at[0] * 0.3).toFixed(1)} ${(h / 2 + Math.sin(t) * ry * wide + at[1] * 0.3).toFixed(1)}`;
         const t = scan - (n + 1) * 0.045;
@@ -114,23 +135,42 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
       aim[0] = (e.clientX / innerWidth - 0.5) * -46;
       aim[1] = (e.clientY / innerHeight - 0.5) * -34;
     };
+    /** Dims whatever has nothing to do with the tile under the pointer. */
+    const relate = (uses: ((i: number) => boolean) | null, rides: ((j: number) => boolean) | null) => {
+      tiles.forEach((t, i) => t.classList.toggle("dim", !!uses && !uses(i)));
+      chips.forEach((c, j) => c.classList.toggle("dim", !!rides && !rides(j)));
+    };
+    const chipIn = (e: Event) => {
+      chipOver = chips.indexOf(e.currentTarget as HTMLElement);
+      relate((i) => machines[i].stack.includes(tech[chipOver].name), (j) => j === chipOver);
+    };
+    const chipOut = () => {
+      chipOver = -1;
+      relate(null, null);
+    };
     const enter = (e: Event) => {
       over = tiles.indexOf(e.currentTarget as HTMLElement);
+      const mine = over;
+      relate((i) => i === mine, (j) => machines[mine].stack.includes(tech[j].name));
       minis[over]?.set(1);
     };
     const leave = () => {
       minis[over]?.set(0);
       over = -1;
+      relate(null, null);
     };
     const size_ = new ResizeObserver(measure);
 
-    import("@/machines/generated").then(({ HL, mini }) => {
+    import("@/machines/generated").then(async ({ HL, mini }) => {
       if (gone) return;
       HL.inject(document);
-      tiles.forEach((tile, i) => {
+      // one machine per task, so the page answers touches in between
+      for (const [i, tile] of tiles.entries()) {
         const svg = tile.querySelector("svg")!;
         minis[i] = mini.mount({ stage: tile, svg, read: { textContent: null }, which: machines[i].slug }, 0);
-      });
+        await new Promise((next) => setTimeout(next));
+        if (gone) return;
+      }
       measure();
       size_.observe(root);
       watch.observe(root);
@@ -142,6 +182,10 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
     });
     addEventListener("pointermove", move, { passive: true });
     document.addEventListener("visibilitychange", wake);
+    for (const chip of chips) {
+      chip.addEventListener("pointerenter", chipIn);
+      chip.addEventListener("pointerleave", chipOut);
+    }
     for (const tile of tiles) {
       tile.addEventListener("pointerenter", enter);
       tile.addEventListener("focus", enter);
@@ -157,6 +201,10 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
       minis.forEach((m) => m.destroy());
       removeEventListener("pointermove", move);
       document.removeEventListener("visibilitychange", wake);
+      for (const chip of chips) {
+        chip.removeEventListener("pointerenter", chipIn);
+        chip.removeEventListener("pointerleave", chipOut);
+      }
       for (const tile of tiles) {
         tile.removeEventListener("pointerenter", enter);
         tile.removeEventListener("focus", enter);
@@ -178,6 +226,16 @@ export function Orbit({ machines }: { machines: { slug: string; name: string }[]
           ))}
         </g>
       </svg>
+      {tech.map((t, j) => (
+        <span key={t.name} className="chip" aria-hidden="true" style={{ "--a": `${chipAngle(j).toFixed(4)}rad` } as React.CSSProperties}>
+          <svg viewBox="0 0 100 78">
+            <path className="side" d="M5 32v14L50 69 95 46V32" />
+            <path className="top" d="M50 9 95 32 50 55 5 32Z" />
+            <path className="logo" transform="matrix(1.17 .598 -1.17 .598 50 17.6)" d={t.path} />
+          </svg>
+          <span>{t.name}</span>
+        </span>
+      ))}
       {machines.map((m, i) => (
         <a
           key={m.slug}

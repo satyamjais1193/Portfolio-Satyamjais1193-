@@ -3,7 +3,7 @@
 
 export const profile = {
   name: "Satyam Jaiswal",
-  claim: "AI that checks its own work",
+  claim: "AI agents, RAG systems and web apps",
   role: "AI Engineer",
   study: "Final-year B.Tech, Computer Science (AI and Machine Learning), VIT Bhopal, graduating 2027",
   availability: "Can join now. Open to internships and full-time roles.",

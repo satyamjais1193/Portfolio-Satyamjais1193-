@@ -19,7 +19,7 @@ export type Slug = "tripmate" | "tubetutor" | "verity" | "interviewprepai" | "ed
 export type SceneProps = {
   slug: Slug;
   /** Where the machine sits against the words, so the scenes differ. */
-  layout: "left" | "right" | "top";
+  layout: "left" | "right";
   name: string;
   kind: string;
   summary: string;
@@ -156,14 +156,14 @@ export function ProjectScene(p: SceneProps) {
       <div className="scene-view wrap">
         <header className="scene-head">
           <h2 id={`${p.slug}-title`}><Letters text={p.name} /></h2>
-          <p className="kind">{p.kind}</p>
-          <p className="lead">{p.summary}</p>
-          <ul className="tech" aria-label={`Tech used in ${p.name}`}>
+          <p className="kind" data-rise="">{p.kind}</p>
+          <p className="lead" data-rise="">{p.summary}</p>
+          <ul className="tech" data-rise="" aria-label={`Tech used in ${p.name}`}>
             {p.stack.map((t) => (
               <li key={t} className={layer?.tech.includes(t) ? "on" : ""}>{t}</li>
             ))}
           </ul>
-          <div className="actions">
+          <div className="actions" data-rise="">
             {p.live && (
               <a className="btn primary" href={p.live} target="_blank" rel="noreferrer">
                 Open live demo
@@ -173,7 +173,7 @@ export function ProjectScene(p: SceneProps) {
               Read the code
             </a>
           </div>
-          {p.live && <p className="note">The demo can take a minute to wake.</p>}
+          {p.live && <p className="note" data-rise="">The demo can take a minute to wake.</p>}
         </header>
 
         <div

@@ -1,0 +1,57 @@
+/* Skills and tools: ruled rows, a group's name on the left, its skills set large on the right. */
+.skillset { padding-block: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.skillset h2 { font-size: clamp(2.25rem, 3vw + 0.75rem, 3.75rem); line-height: 1.05; margin-bottom: var(--space-md); }
+.skillset > .lead { max-width: 60ch; margin-bottom: var(--space-xl); }
+.skillset ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
+.skillset .sets { border-top: var(--rule-hair) solid var(--color-rule); }
+.skillset .set { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-md) var(--space-xl); padding: var(--space-lg) var(--space-md) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.skillset h3 { margin: 0 0 var(--space-xs); font-family: var(--font-display); font-stretch: 118%; font-weight: 620; font-size: clamp(1.5rem, 1.9vw, 2.25rem); line-height: 1.1; letter-spacing: -0.03em; transition: transform 300ms var(--ease-out); }
+.skillset .about-set p { max-width: 30ch; font-size: var(--text-sm); color: var(--color-muted); }
+
+.skillset .names { gap: 0 0.5em; font-family: var(--font-display); font-stretch: 108%; font-weight: 480; font-size: clamp(1.1875rem, 1.7vw, 2rem); line-height: 1.4; letter-spacing: -0.02em; }
+.skillset .names li { transition: opacity var(--dur-short) var(--ease-out); }
+.skillset .names li:not(:last-child)::after { content: ","; content: "," / ""; color: var(--color-muted); }
+
+.skillset .used { display: flex; align-items: baseline; gap: var(--space-xs); margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.skillset .used > span { flex: none; }
+.skillset .used a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-xs); color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 0.25em; }
+
+/* a project, pointed at or tabbed to, dims the skills it doesn't use in every row */
+.skillset .sets:has([data-to="tripmate"]:focus-visible) .names li:not([data-in~="tripmate"]),
+.skillset .sets:has([data-to="tubetutor"]:focus-visible) .names li:not([data-in~="tubetutor"]),
+.skillset .sets:has([data-to="verity"]:focus-visible) .names li:not([data-in~="verity"]),
+.skillset .sets:has([data-to="interviewprepai"]:focus-visible) .names li:not([data-in~="interviewprepai"]),
+.skillset .sets:has([data-to="educonnect"]:focus-visible) .names li:not([data-in~="educonnect"]),
+.skillset .sets:has([data-to="eventora"]:focus-visible) .names li:not([data-in~="eventora"]) { opacity: 0.55; }
+
+@media (hover: hover) {
+  .skillset .set:hover h3 { transform: translateX(8px); }
+  .skillset .used a:hover { color: var(--color-paper); background: var(--color-ink); }
+  /* a skill dims its neighbours and lights the projects that use it */
+  .skillset .names:has(li:hover) li:not(:hover) { opacity: 0.55; }
+  .skillset .set:has(.names [data-in~="tripmate"]:hover) [data-to="tripmate"],
+  .skillset .set:has(.names [data-in~="tubetutor"]:hover) [data-to="tubetutor"],
+  .skillset .set:has(.names [data-in~="verity"]:hover) [data-to="verity"],
+  .skillset .set:has(.names [data-in~="interviewprepai"]:hover) [data-to="interviewprepai"],
+  .skillset .set:has(.names [data-in~="educonnect"]:hover) [data-to="educonnect"],
+  .skillset .set:has(.names [data-in~="eventora"]:hover) [data-to="eventora"] { color: var(--color-paper); background: var(--color-ink); }
+  .skillset .sets:has([data-to="tripmate"]:hover) .names li:not([data-in~="tripmate"]),
+  .skillset .sets:has([data-to="tubetutor"]:hover) .names li:not([data-in~="tubetutor"]),
+  .skillset .sets:has([data-to="verity"]:hover) .names li:not([data-in~="verity"]),
+  .skillset .sets:has([data-to="interviewprepai"]:hover) .names li:not([data-in~="interviewprepai"]),
+  .skillset .sets:has([data-to="educonnect"]:hover) .names li:not([data-in~="educonnect"]),
+  .skillset .sets:has([data-to="eventora"]:hover) .names li:not([data-in~="eventora"]) { opacity: 0.55; }
+  /* a group's name dims the other rows' skills and lights all of its projects */
+  .skillset .sets:has(h3:hover) .set:not(:has(h3:hover)) .names li { opacity: 0.55; }
+  .skillset .set:has(h3:hover) .used a { color: var(--color-paper); background: var(--color-ink); }
+}
+
+@media (max-width: 60rem) {
+  .skillset .set { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+}
+/* clear of the section names on the right */
+@media (min-width: 75rem) { .skillset > * { margin-right: 136px; } }
+@media (prefers-reduced-motion: reduce) {
+  .skillset h3, .skillset .names li { transition: none; }
+  .skillset .set:hover h3 { transform: none; }
+}
