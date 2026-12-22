@@ -2,11 +2,11 @@
 
 export const coreSubjects = "C++, data structures and algorithms, OOP, DBMS, operating systems, computer networks";
 
-/** Newest first. School marks are left off on purpose. */
+/** Newest first. */
 export const education = [
   { years: "2023 to 2027", level: "B.Tech, Computer Science (AI and Machine Learning)", place: "Vellore Institute of Technology (VIT), Bhopal", note: "CGPA 8.57/10. Graduating 2027." },
-  { years: "2020 to 2021", level: "Class 12, CBSE", place: "Divine Public School", note: null },
-  { years: "2018 to 2019", level: "Class 10, CBSE", place: "St. Joseph's School", note: null },
+  { years: "2020 to 2021", level: "Class 12, CBSE", place: "Divine Public School", note: "80.8%" },
+  { years: "2018 to 2019", level: "Class 10, CBSE", place: "St. Joseph's School", note: "91.6%" },
 ];
 
 /** Every check named here is a real part of a project. */
