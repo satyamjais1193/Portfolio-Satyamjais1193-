@@ -25,7 +25,7 @@ const refuse = (message: string, status = 400) => Response.json({ error: message
 
 /** The text pieces of a streamed Gemini reply. */
 async function* gemini(text: string, mode: Mode, signal: AbortSignal) {
-  const reply = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse", {
+  const call = () => fetch("https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse", {
     method: "POST",
     headers: { "x-goog-api-key": process.env.GEMINI_API_KEY!, "Content-Type": "application/json", "Api-Revision": "2026-05-20" },
     body: JSON.stringify({
@@ -38,6 +38,14 @@ async function* gemini(text: string, mode: Mode, signal: AbortSignal) {
     }),
     signal,
   });
+  let reply = await call();
+  // Google is briefly overloaded now and then: one more try
+  if (reply.status === 503) {
+    await reply.body?.cancel();
+    await new Promise((done) => setTimeout(done, 1000));
+    signal.throwIfAborted();
+    reply = await call();
+  }
   if (!reply.ok || !reply.body) throw new Error(`gemini ${reply.status}`);
   let rest = "";
   for await (const chunk of reply.body.pipeThrough(new TextDecoderStream()) as unknown as AsyncIterable<string>) {
