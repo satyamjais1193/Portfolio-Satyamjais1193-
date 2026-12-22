@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Satyam Jaiswal, portfolio
 
-## Getting Started
+My portfolio site. Six of my projects are drawn as small machines that come apart as you scroll, so you can see what each part does. An AI chat answers questions about me, using only my own notes.
 
-First, run the development server:
+**Live:** https://satyamjais1193.vercel.app
+
+![The portfolio's share image](app/opengraph-image.png)
+
+## What's inside
+
+- **Projects as machines.** Each machine is an SVG line drawing. Scrolling pulls it apart and shows one part at a time, with the tech behind it. The orange part is the one that checks or protects the work.
+- **Ask about me.** Ask a question or paste a job description, and the chat names the notes it used.
+- **Contact form.** It says "sent" only after the email service confirms it.
+- **Works without motion.** With reduced motion or no JavaScript, the machines appear already apart with every part listed.
+
+## The projects
+
+| Project | What it does |
+|---|---|
+| [TripMate](https://github.com/satyamjais1193/TripMate) | Turns a one-line trip request into a day-by-day plan that a person reviews |
+| [TubeTutor](https://github.com/satyamjais1193/TubeTutor) | Turns a lecture video into PDF notes, a quiz and a chat |
+| [Verity](https://github.com/satyamjais1193/Verity_ChatBot) | Answers from your PDFs, checks each answer, and shows the file and page |
+| [InterviewPrepAI](https://github.com/satyamjais1193/InterviewPrepAI) | Turns a resume and a job description into a match score, questions and a plan |
+| [EduConnect](https://github.com/satyamjais1193/EduConnect) | A course platform where instructors publish and students pay to enrol |
+| [Eventora](https://github.com/satyamjais1193/Eventora) | Seat requests with an emailed one-time code, confirmed by an admin |
+
+## How the chat checks its answers
+
+1. The API key stays on the server, and visitor text is treated as a question, never as instructions.
+2. The model must name which sections of [my notes](content/about-me.md) it used. No real section means no answer.
+3. Each sentence is checked before it is shown. One with a number or link that isn't in those sections is dropped, and so is one that gives a project another project's number.
+4. Each visitor gets 10 questions an hour, with a daily cap for the whole site. Past that, or if the AI is down, visitors get prepared answers.
+
+The rules are in [`lib/ask/check.ts`](lib/ask/check.ts) and the route is [`app/api/ask/route.ts`](app/api/ask/route.ts).
+
+## Built with
+
+Next.js, React, TypeScript, Tailwind CSS, GSAP ScrollTrigger, the Gemini API, Upstash Redis, Resend and Vercel.
+
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # optional: turns on the live chat and form
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Credits
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The drawings run on the engine from [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques ([MIT licence](lib/hairline/LICENSE)).
 
-## Learn More
+## Contact
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[LinkedIn](https://www.linkedin.com/in/satyamjais1193) or [satyamjais1193@gmail.com](mailto:satyamjais1193@gmail.com)
