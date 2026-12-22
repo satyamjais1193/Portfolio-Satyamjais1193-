@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { starters } from "@/content/starters";
+import { prepared } from "@/content/starters";
 import { instructions, MAX_JOB, MAX_QUESTION, MAX_WORDS, readSources, sectionNames, sectionText, sentenceGate, wrap, type Mode } from "@/lib/ask/check";
 import { allow } from "@/lib/ask/limits";
 
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   if (!text) return refuse("Send a question.");
   if (text.length > (mode === "job" ? MAX_JOB : MAX_QUESTION)) return refuse("Too long.", 413);
 
-  const ready = starters.find((s) => s.question.toLowerCase() === text.toLowerCase());
+  const ready = prepared.find((s) => s.question.toLowerCase() === text.toLowerCase());
   if (ready) return once({ type: "sources", names: ready.sources }, { type: "text", text: ready.answer });
 
   if (NOT_SERVED.has(request.headers.get("x-vercel-ip-country") ?? "")) return once({ type: "fallback", reason: "region" });

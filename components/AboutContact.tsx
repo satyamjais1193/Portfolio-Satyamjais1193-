@@ -6,7 +6,7 @@ import { Letters } from "@/components/Letters";
 import { aboutLead, badges, coreSubjects, education, scores } from "@/content/about";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
-import { starters } from "@/content/starters";
+import { practice, projectQuestions, starters } from "@/content/starters";
 
 // where each section of the notes lives on the page
 const PLACES = [
@@ -18,6 +18,8 @@ const PLACES = [
   { name: "Contact", href: "#contact" },
 ];
 
+const WIDGETS = projectQuestions.map(({ slug, question }) => ({ slug, question, name: projects.find((p) => p.slug === slug)!.name }));
+
 export function AskSection() {
   return (
     <section id="ask" className="ask wrap" aria-labelledby="ask-title">
@@ -27,7 +29,7 @@ export function AskSection() {
         <p data-rise="">Hiring? Paste the job description. It lists what my projects cover and what they don&apos;t.</p>
       </div>
       <div className="ask-panel" data-rise="">
-        <Ask starters={starters} places={PLACES} email={profile.email} />
+        <Ask starters={starters} projects={WIDGETS} practice={practice.question} places={PLACES} email={profile.email} />
       </div>
     </section>
   );
@@ -128,8 +130,8 @@ export function Contact() {
   return (
     <footer id="contact" className="contact wrap" aria-labelledby="contact-title">
       <div className="contact-words">
-      <h2 id="contact-title"><Letters text="Let's build something together" /></h2>
-      <p className="lead" data-rise="">Hiring for an SDE or AI Engineer role, or have an AI idea you want built? Write to me.</p>
+      <h2 id="contact-title"><Letters text="Have a role or an idea for me?" /></h2>
+      <p className="lead" data-rise="">I&apos;m looking for AI Engineer and SDE roles, and I&apos;m happy to help build AI ideas too. Tell me what you have in mind.</p>
       <p className="email" data-rise="">
         <a href={`mailto:${profile.email}`}>{profile.email}</a>
       </p>

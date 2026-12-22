@@ -20,11 +20,11 @@ const SCENES: [SceneProps["slug"], SceneProps["layout"]][] = [
 const SECTIONS = [
   { id: "top", name: "Satyam" },
   ...SCENES.map(([slug]) => ({ id: slug as string, name: projects.find((p) => p.slug === slug)!.name })),
-  { id: "ask", name: "Ask me" },
-  { id: "about", name: "About" },
   { id: "skills", name: "Skills" },
   { id: "achievements", name: "Achievements" },
   { id: "education", name: "Education" },
+  { id: "about", name: "About" },
+  { id: "ask", name: "Ask me" },
   { id: "contact", name: "Hire me" },
 ];
 
@@ -81,11 +81,11 @@ export default function Home() {
           <ProjectScene key={slug} {...scene(slug, layout)} />
         ))}
       </main>
-      <AskSection />
-      <About />
       <Skills />
       <Achievements />
       <Education />
+      <About />
+      <AskSection />
       <Contact />
     </>
   );

@@ -11,8 +11,7 @@ const CELLS = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
 const STEP = 0.4424;
 const TAIL = 14;
 
-/** Two tech tiles sit between each pair of machines. */
-const chipAngle = (j: number) => START + TAU * (Math.floor(j / 2) / 6 + ((j % 2) + 1) / 18);
+const chipAngle = (j: number) => START + (TAU * (j + 0.5)) / tech.length;
 
 const out = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4);
 
@@ -20,7 +19,8 @@ const out = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 4);
  * The hero's machines. They start locked as one block, break apart into an
  * orbit round the name, and a scanner travels the orbit: each machine runs its
  * check as the scanner passes. Each one links to its project. The tech Satyam
- * works with rides between them: point at one to see which projects use it.
+ * works with rides a second ring outside it, turning the other way: point at a
+ * tile to see which projects use it.
  */
 export function Orbit({ machines }: { machines: { slug: string; name: string; stack: string[] }[] }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function Orbit({ machines }: { machines: { slug: string; name: string; st
     const checks: ReturnType<typeof setTimeout>[] = [];
     let gone = false;
     let frame = 0;
-    let w = 0, h = 0, rx = 0, ry = 0, size = 0, edge = 0;
+    let w = 0, h = 0, rx = 0, ry = 0, size = 0, ox = 0, oy = 0, edge = 0;
     let theta = 0, scan = START - 0.6, speed = 1;
     let last = 0, born = 0;
     let over = -1;
@@ -58,6 +58,8 @@ export function Orbit({ machines }: { machines: { slug: string; name: string; st
       const css = getComputedStyle(root);
       rx = (parseFloat(css.getPropertyValue("--rx")) / 100) * w;
       ry = (parseFloat(css.getPropertyValue("--ry")) / 100) * h;
+      ox = (parseFloat(css.getPropertyValue("--ox")) / 100) * w;
+      oy = (parseFloat(css.getPropertyValue("--oy")) / 100) * h;
       size = tiles[0].offsetWidth;
       // on phones the tech tiles stop at the edge of the screen
       edge = (w - chips[0].offsetWidth) / 2 - 3;
@@ -92,23 +94,23 @@ export function Orbit({ machines }: { machines: { slug: string; name: string; st
         const k = out((age - 520 - i * 55) / 1100);
         const lx = (col - row - 0.5) * STEP * size, ly = (col + row - 1.5) * STEP * 0.5 * size;
         const depth = 0.6 + (i % 3) * 0.35;
-        const ox = Math.cos(a) * rx * wide + at[0] * depth, oy = Math.sin(a) * ry * wide + at[1] * depth;
+        const px = Math.cos(a) * rx * wide + at[0] * depth, py = Math.sin(a) * ry * wide + at[1] * depth;
         grow[i] += ((over === i ? 1.22 : 1) - grow[i]) * Math.min(1, dt / 110);
         const s = grow[i] * (1.15 - 0.15 * k);
-        tile.style.transform = `translate(-50%, -50%) translate(${(lx * 1.15 * (1 - k) + ox * k).toFixed(2)}px, ${(ly * 1.15 * (1 - k) + oy * k).toFixed(2)}px) scale(${s.toFixed(3)})`;
+        tile.style.transform = `translate(-50%, -50%) translate(${(lx * 1.15 * (1 - k) + px * k).toFixed(2)}px, ${(ly * 1.15 * (1 - k) + py * k).toFixed(2)}px) scale(${s.toFixed(3)})`;
         tile.style.opacity = String(Math.min(1, age / 300));
         const gap = (((a - before) % TAU) + TAU) % TAU;
         if (open && gap < scan - before) check(i);
       });
 
       chips.forEach((chip, j) => {
-        const a = chipAngle(j) + theta;
+        const a = chipAngle(j) - theta * 0.8;
         const k = out((age - 760 - j * 45) / 1000);
         const gap = (((a - before) % TAU) + TAU) % TAU;
         if (open && gap < scan - before) hop[j] = 1;
         hop[j] = Math.max(chipOver === j ? 1 : 0, hop[j] - dt / 700);
         const lift = Math.sin(Math.min(1, hop[j]) * Math.PI * 0.5);
-        const x = Math.max(-edge, Math.min(edge, Math.cos(a) * rx * wide + at[0] * 0.8)) * k, y = (Math.sin(a) * ry * wide + at[1] * 0.8) * k;
+        const x = Math.max(-edge, Math.min(edge, Math.cos(a) * ox * wide + at[0] * 0.8)) * k, y = (Math.sin(a) * oy * wide + at[1] * 0.8) * k;
         chip.style.transform = `translate(-50%, -50%) translate(${x.toFixed(2)}px, ${(y - lift * 10).toFixed(2)}px) scale(${(k * (1 + lift * 0.18)).toFixed(3)})`;
       });
 
@@ -217,7 +219,6 @@ export function Orbit({ machines }: { machines: { slug: string; name: string; st
   return (
     <div ref={stage} className="orbit">
       <svg className="rings" aria-hidden="true">
-        <ellipse className="ring ticks" />
         <ellipse className="ring" />
         <ellipse className="ring outer" />
         <g className="scanner">

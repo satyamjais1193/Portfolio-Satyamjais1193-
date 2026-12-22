@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { check, FIELDS, mailto, MAX, type Errors, type Field, type Message } from "@/lib/contact/check";
 
 const EMPTY: Message = { name: "", email: "", message: "" };
-const LABEL: Record<Field, string> = { name: "Your name", email: "Your email", message: "What would you like to build?" };
+const LABEL: Record<Field, string> = { name: "Your name", email: "Your email", message: "Your message" };
 const UNSURE = "I can't confirm that your message was sent.";
 
 type Status = { state: "idle" | "sending" | "sent" } | { state: "failed"; why: string };

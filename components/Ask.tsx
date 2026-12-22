@@ -45,13 +45,79 @@ function SourceMachine({ slug }: { slug: string }) {
   );
 }
 
-export function Ask({ starters, places, email }: { starters: Starter[]; places: Place[]; email: string }) {
+/** All six machines. While they are on screen they take turns to run their check. */
+function MachineRow({ items, onAsk }: { items: { slug: string; name: string; question: string }[]; onAsk: (question: string) => void }) {
+  const row = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = row.current;
+    if (!list) return;
+    const stages = [...list.querySelectorAll<HTMLElement>(".machine")];
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let minis: { set(v: number): void; destroy(): void }[] = [];
+    let loading = false;
+    let gone = false;
+    let turn = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = () => {
+      const m = minis[turn++ % minis.length];
+      m?.set(1);
+      timer = setTimeout(() => {
+        m?.set(0);
+        timer = setTimeout(next, 350);
+      }, 1000);
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      minis.forEach((m) => m.set(0));
+    };
+    const watch = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return stop();
+      if (!loading) {
+        loading = true;
+        const { HL, mini } = await import("@/machines/generated");
+        if (gone) return;
+        HL.inject(document);
+        minis = stages.map((stage, i) => mini.mount({ stage, svg: stage.querySelector("svg")!, read: { textContent: null }, which: items[i].slug }, 0));
+      }
+      clearTimeout(timer);
+      if (!calm && minis.length) timer = setTimeout(next, 400);
+    });
+    watch.observe(list);
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+      watch.disconnect();
+      minis.forEach((m) => m.destroy());
+    };
+  }, [items]);
+  return (
+    <ul ref={row} className="machines">
+      {items.map((m) => (
+        <li key={m.slug}>
+          <button type="button" onClick={() => onAsk(m.question)} >
+            <span className="machine" data-hairline="" aria-hidden="true">
+              <svg viewBox="0 0 100 100" />
+            </span>
+            <span className="sr-only">What is </span>
+            {m.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type Props = { starters: Starter[]; projects: { slug: string; name: string; question: string }[]; practice: string; places: Place[]; email: string };
+
+export function Ask({ starters, projects, practice, places, email }: Props) {
   const [mode, setMode] = useState<"question" | "job">("question");
   const [text, setText] = useState("");
   const [log, setLog] = useState<Entry[]>([]);
   const [busy, setBusy] = useState(false);
   const count = useRef(0);
   const view = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const [tall, setTall] = useState<number>();
 
   useEffect(() => {
     // bring the newest question to the top of the panel, never scrolling the page
@@ -62,6 +128,8 @@ export function Ask({ starters, places, email }: { starters: Starter[]; places: 
   async function ask(asked: string, as: "question" | "job") {
     const said = asked.trim();
     if (!said || busy) return;
+    // the panel keeps its size when the widgets leave
+    if (!log.length) setTall(view.current?.offsetHeight);
     const id = ++count.current;
     const patch = (change: (e: Entry) => Partial<Entry>) => setLog((all) => all.map((e) => (e.id === id ? { ...e, ...change(e) } : e)));
     setLog((all) => [...all, { id, mode: as, asked: said, sources: [], text: "", state: "wait" }]);
@@ -102,12 +170,33 @@ export function Ask({ starters, places, email }: { starters: Starter[]; places: 
 
   return (
     <div className="chat glow">
-      <div ref={view} className="log" role="log" aria-label="Answers" tabIndex={0}>
+      <div ref={view} className="log" style={{ height: tall }} role="log" aria-label="Answers" tabIndex={0}>
         {log.length === 0 && (
           <div className="empty">
-            <p>Pick a question, or type your own.</p>
+            <p>Pick a machine to hear about that project.</p>
+            <MachineRow items={projects} onAsk={(q) => ask(q, "question")} />
+            <ul className="facts">
+              <li>
+                <button type="button" onClick={() => ask("Is he available?", "question")}>
+                  <strong>Can join now</strong>
+                  <span>Internship or full-time</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => ask(practice, "question")}>
+                  <strong>365 days</strong>
+                  <span>LeetCode badge</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => { setMode("job"); box.current?.focus(); }}>
+                  <strong>Match a job</strong>
+                  <span>Paste the description</span>
+                </button>
+              </li>
+            </ul>
             <ul>
-              {starters.map((s) => (
+              {starters.filter((s) => s.question !== "Is he available?").map((s) => (
                 <li key={s.question}>
                   <button type="button" onClick={() => ask(s.question, "question")}>{s.question}</button>
                 </li>
@@ -180,6 +269,7 @@ export function Ask({ starters, places, email }: { starters: Starter[]; places: 
           <label className="sr-only" htmlFor="ask-text">{mode === "question" ? "Your question" : "Paste a job description"}</label>
           <textarea
             id="ask-text"
+            ref={box}
             rows={mode === "question" ? 2 : 5}
             maxLength={LIMIT[mode]}
             value={text}
