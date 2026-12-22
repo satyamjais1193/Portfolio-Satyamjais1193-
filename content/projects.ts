@@ -1,6 +1,7 @@
 // Project facts, taken only from the two resumes and the public repos.
 // `source` says where a claim can be checked: "resume", "code" or both.
-// Code links are pinned to a commit so later pushes never move the lines.
+// The site links to each repo's main page. Commit, file and lines only record
+// where a layer's facts come from; `npm run check:links` checks them.
 
 export type Layer = {
   id: string;
@@ -10,7 +11,7 @@ export type Layer = {
   line: string;
   file: string;
   lines: [start: number, end: number];
-  /** A name that appears inside those lines. Shown beside the link. */
+  /** A name that appears inside those lines. Used by the check. */
   symbol: string;
   /** The part that checks or protects the work: accent colour, own movement. */
   check?: true;
@@ -36,9 +37,6 @@ export type Project = {
 };
 
 const GITHUB = "https://github.com/satyamjais1193";
-
-export const codeUrl = (project: Project, layer: Layer) =>
-  `${project.repo}/blob/${project.commit}/${layer.file}#L${layer.lines[0]}-L${layer.lines[1]}`;
 
 export const projects: Project[] = [
   {

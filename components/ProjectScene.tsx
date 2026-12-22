@@ -9,8 +9,6 @@ export type SceneLayer = {
   name: string;
   tech: string[];
   line: string;
-  url: string;
-  where: string;
   check: boolean;
 };
 
@@ -195,9 +193,9 @@ export function ProjectScene(p: SceneProps) {
               data-hairline=""
               aria-hidden="true"
               onClick={(e) => {
-                // a mouse click on a part opens its file; touch only selects it
+                // a mouse click on a part opens the project's repo; touch only selects it
                 if (layer && (e.nativeEvent as PointerEvent).pointerType === "mouse")
-                  window.open(layer.url, "_blank", "noreferrer");
+                  window.open(p.repo, "_blank", "noreferrer");
               }}
             >
               <svg ref={svg} viewBox="0 0 400 320" />
@@ -211,11 +209,11 @@ export function ProjectScene(p: SceneProps) {
               {anchors.map(([x, y], i) => (
                 <li key={p.layers[i].id} style={{ left: `${Math.min(0.85, Math.max(0.15, x)) * 100}%`, top: `${y * 100}%` }}>
                   <a
-                    href={p.layers[i].url}
+                    href={p.repo}
                     target="_blank"
                     rel="noreferrer"
                     className={`${p.layers[i].check ? "check" : ""} ${active === i ? "on" : ""}`}
-                    aria-label={`${p.layers[i].name}: open ${p.layers[i].where}`}
+                    aria-label={`${p.layers[i].name}: open ${p.name} on GitHub`}
                     onFocus={() => {
                       machine.current?.set(1);
                       setApart(true);
@@ -238,8 +236,8 @@ export function ProjectScene(p: SceneProps) {
               <h3 className={layer.check ? "check" : ""}>{layer.name}</h3>
               <p>{layer.line}</p>
               <p className="with">Uses {layer.tech.join(", ")}</p>
-              <a href={layer.url} target="_blank" rel="noreferrer">
-                Open {layer.where}
+              <a href={p.repo} target="_blank" rel="noreferrer">
+                Open {p.name} on GitHub
               </a>
             </div>
           ) : onProblem && p.problem ? (
@@ -261,8 +259,8 @@ export function ProjectScene(p: SceneProps) {
                 <h3 className={l.check ? "check" : ""}>{l.name}</h3>
                 <p>{l.line}</p>
                 <p className="with">Uses {l.tech.join(", ")}</p>
-                <a href={l.url} target="_blank" rel="noreferrer">
-                  Open {l.where}
+                <a href={p.repo} target="_blank" rel="noreferrer">
+                  Open {p.name} on GitHub
                 </a>
               </li>
             ))}

@@ -6,7 +6,7 @@ import { Motion } from "@/components/Motion";
 import { Skills } from "@/components/Skills";
 import { SectionRail } from "@/components/SectionRail";
 import { profile } from "@/content/profile";
-import { codeUrl, projects } from "@/content/projects";
+import { projects } from "@/content/projects";
 
 const SCENES: [SceneProps["slug"], SceneProps["layout"]][] = [
   ["tripmate", "left"],
@@ -51,8 +51,6 @@ function scene(slug: SceneProps["slug"], layout: SceneProps["layout"]): ScenePro
       name: l.name,
       tech: l.tech,
       line: l.line,
-      url: codeUrl(project, l),
-      where: `${l.file.split("/").pop()}, lines ${l.lines[0]} to ${l.lines[1]}`,
       check: !!l.check,
     })),
   };
