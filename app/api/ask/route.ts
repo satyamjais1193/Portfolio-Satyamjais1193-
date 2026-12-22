@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { prepared } from "@/content/starters";
-import { instructions, MAX_JOB, MAX_QUESTION, MAX_WORDS, readSources, sectionNames, sectionText, sentenceGate, wrap, type Mode } from "@/lib/ask/check";
+import { citedProjects, instructions, MAX_JOB, MAX_QUESTION, MAX_WORDS, readSources, sectionNames, sectionText, sentenceGate, wrap, type Mode } from "@/lib/ask/check";
 import { allow } from "@/lib/ask/limits";
 
 export const maxDuration = 30;
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
               // no real source means no answer
               if (!sources?.length) break;
               const cited = sectionText(notes, sources);
-              gate = sentenceGate(mode === "job" ? `${cited}\n${text}` : cited, MAX_WORDS[mode]);
+              gate = sentenceGate(mode === "job" ? `${cited}\n${text}` : cited, MAX_WORDS[mode], citedProjects(notes, sources));
               say(gate.push(start.slice(cut + 1)));
             }
             if (gate.full) break;

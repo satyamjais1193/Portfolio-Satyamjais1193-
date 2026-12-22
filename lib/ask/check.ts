@@ -19,6 +19,20 @@ export const sectionText = (notes: string, names: string[]) =>
 
 const numbers = (text: string) => (text.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g) ?? []).map((n) => String(Number(n)));
 
+/** "Tool: projects that use it", so a "which projects" question never misses one. */
+export function toolList(notes: string) {
+  const uses = new Map<string, string[]>();
+  let project = "";
+  for (const line of notes.split(/\r?\n/)) {
+    if (line.startsWith("## ")) project = line.slice(3).trim();
+    if (!line.startsWith("Stack: ")) continue;
+    for (const tool of line.slice(7).replace(/\.\s*$/, "").split(", ")) uses.set(tool, [...(uses.get(tool) ?? []), project]);
+  }
+  const sql = uses.get("SQLite");
+  if (sql) uses.set("SQL (as SQLite)", sql);
+  return [...uses].map(([tool, names]) => `${tool}: ${names.join(", ")}`).join("\n");
+}
+
 export function instructions(notes: string, mode: Mode) {
   const shape =
     mode === "question"
@@ -34,11 +48,15 @@ Rules:
 - Then a new line and the answer. ${shape}
 - Interview-style questions (introduce him, his strengths, why hire him, is he a fit, how he handles a problem): answer with evidence from the notes, naming the project. Let the facts speak: no praise, and no claims about his personality, feelings or teamwork.
 - Weaknesses, salary, hobbies, personal life, long-term goals and anything else the notes don't cover: output exactly "SOURCES: none".
+- "Which projects use X": answer from the tool list at the end. Name every project on X's line, in the source line and in the answer, with what X does there if the notes say. Don't list other tools.
 - Copy numbers exactly as written in the notes. No markdown, no lists, no links.
 - Don't say whether a project was made alone or in a group: the notes don't say.
 
 Notes:
-${notes}`;
+${notes}
+
+Tool list, made from the Stack lines:
+${toolList(notes)}`;
 }
 
 /** The visitor's text, fenced so it can't pass for anything else. */
@@ -58,11 +76,21 @@ export function readSources(line: string, names: string[]) {
 /**
  * Takes the model's text as it arrives and gives back whole sentences that
  * pass: every number and link must be in the cited sections (or in the pasted
- * job description), "N years" must appear there word for word, and the answer
+ * job description), a sentence naming a project can't use a number that only
+ * another project has, "N years" must appear there word for word, and the answer
  * stops at the word limit.
  */
-export function sentenceGate(allowed: string, limit: number) {
+export function sentenceGate(allowed: string, limit: number, projects: { name: string; text: string }[] = []) {
   const known = new Set(numbers(allowed));
+  // the projects the answer is talking about; "It ..." keeps the last ones
+  let about: string[] = [];
+  const knownFor = (sentence: string) => {
+    const named = projects.filter((p) => sentence.toLowerCase().includes(p.name.toLowerCase())).map((p) => p.name);
+    if (named.length || !/^(it|its|this|there)\b/i.test(sentence)) about = named;
+    if (!about.length) return known;
+    const others = projects.filter((p) => !about.includes(p.name));
+    return new Set(numbers(others.reduce((text, p) => text.replace(p.text, " "), allowed)));
+  };
   const lower = allowed.toLowerCase();
   let rest = "";
   let words = 0;
@@ -71,7 +99,8 @@ export function sentenceGate(allowed: string, limit: number) {
   const pass = (sentence: string) => {
     const clean = sentence.replace(/[*_`#]/g, "").trim();
     if (!clean || full) return "";
-    if (numbers(clean).some((n) => !known.has(n))) return "";
+    const fits = knownFor(clean);
+    if (numbers(clean).some((n) => !fits.has(n))) return "";
     const years = clean.toLowerCase().match(/\d+\+? years?/g) ?? [];
     if (years.some((y) => !lower.includes(y))) return "";
     const links = clean.toLowerCase().match(/(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w.-]+/g) ?? [];
@@ -106,3 +135,7 @@ export function sentenceGate(allowed: string, limit: number) {
     },
   };
 }
+
+/** The cited sections that are projects (they have a Stack line), one by one. */
+export const citedProjects = (notes: string, sources: string[]) =>
+  sources.map((name) => ({ name, text: sectionText(notes, [name]) })).filter((s) => /^Stack: /m.test(s.text));
