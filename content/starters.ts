@@ -28,6 +28,18 @@ export const starters: Starter[] = [
       "Yes. Satyam can join now and is open to internships and full-time roles as an AI Engineer. He is comfortable with any location and shift, with a slight preference for remote.",
     sources: ["Availability"],
   },
+  {
+    question: "Tell me about him",
+    answer:
+      "Satyam is a final-year B.Tech student in AI and Machine Learning at VIT Bhopal, graduating in 2027 with a CGPA of 8.57/10 so far. He builds AI agents, RAG systems and full-stack web apps, and has solved 610+ LeetCode problems. He is looking for an AI Engineer role and can join now.",
+    sources: ["Education", "Skills", "Problem solving", "Availability"],
+  },
+  {
+    question: "Why should we hire him?",
+    answer:
+      "His projects show three things. He builds AI that checks its work, like Verity's 2 self-checks. He fixes real production problems: he ended a 502 outage in TripMate by moving blocking calls to worker threads. And he covers the full stack, with React and Node.js in InterviewPrepAI and EduConnect.",
+    sources: ["Verity", "TripMate", "InterviewPrepAI", "EduConnect"],
+  },
 ];
 
 /** Asked by the widgets in the empty chat. Facts as in about-me.md. */

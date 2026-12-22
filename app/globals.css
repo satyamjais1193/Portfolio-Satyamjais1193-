@@ -263,7 +263,7 @@ a.btn:active, nav a:active { transform: translateY(1px); }
 @media (min-width: 60.01rem) { .ask { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); min-height: 100svh; box-sizing: border-box; align-content: center; } }
 @media (min-width: 75rem) { .ask.wrap { padding-right: calc(var(--big) * 5.6); } }
 .chat { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
-.log { position: relative; height: min(29rem, 60svh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg); box-sizing: border-box; outline-offset: -3px; }
+.log { position: relative; height: min(32.5rem, 66svh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-lg); box-sizing: border-box; outline-offset: -3px; }
 .log p { margin: 0; }
 .log .empty { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md); color: var(--color-ink-2); }
 .log ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
